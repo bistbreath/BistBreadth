@@ -217,9 +217,11 @@ function renderMarketBreadth(report) {
   document.getElementById('high-low-coverage').textContent = `52 hafta fiyat geçmişi olan ${report.high_low_eligible} hisse; yeni zirve/dip olmayanlar yüzde paydasına girmez.`;
   document.getElementById('high-low-bar').style.width = `${Math.max(0, Math.min(100, report.high_low_pct || 0))}%`;
   document.getElementById('advance-decline-ratio').textContent = pct(report.advance_decline_pct);
-  document.getElementById('advancing').textContent = report.advancing;
-  document.getElementById('declining').textContent = report.declining;
-  document.getElementById('daily-coverage').textContent = `${report.daily_coverage} güncel fiyat; değişmeyen ${report.unchanged} hisse yüzdeye dahil değil.`;
+  document.getElementById('advancing').textContent = report.advancing ?? '—';
+  document.getElementById('declining').textContent = report.declining ?? '—';
+  document.getElementById('daily-coverage').textContent = report.daily_coverage_ok
+    ? `${dateFmt(report.as_of)} • ${report.daily_coverage}/${report.universe_count} hissede fiyat; yatay ${report.unchanged} hisse yüzdeye dahil değil.`
+    : `Yeterli ortak fiyat verisi yok (${report.daily_coverage}/${report.daily_coverage_threshold} gerekli); yükselen/düşen oranı gösterilmiyor.`;
   document.getElementById('advance-decline-bar').style.width = `${Math.max(0, Math.min(100, report.advance_decline_pct || 0))}%`;
   const counts = report.stage_counts || {}, total = report.stage_eligible || 0;
   const stages = [['stage1','Stage 1'],['stage2','Stage 2'],['stage3','Stage 3'],['stage4','Stage 4'],['transition','Geçiş']];

@@ -9,6 +9,7 @@ Yahoo Finance data, so daily quote coverage is reported per candle.
 from __future__ import annotations
 
 from datetime import datetime, timezone
+from collections import Counter
 from io import StringIO
 import json
 from pathlib import Path
@@ -180,36 +181,54 @@ def classify_price_stage(close: pd.Series) -> pd.Series:
     return stage
 
 
+
 def build_market_breadth(prices: dict[str, pd.DataFrame], universe: set[str], benchmark: pd.DataFrame | None) -> dict:
     """Price-only market breadth and historical Stage 2/4 breadth for current XUTUM members."""
     benchmark_close = pd.to_numeric(benchmark["close"], errors="coerce").dropna() if benchmark is not None and not benchmark.empty and "close" in benchmark else pd.Series(dtype=float)
     if benchmark_close.empty:
         raise ValueError("XU100 has no usable prices for market breadth")
-    as_of = benchmark_close.index.max()
+    benchmark_as_of = benchmark_close.index.max()
     rows = []
     for symbol in sorted(universe):
         frame = prices.get(symbol)
         if frame is None or frame.empty or "close" not in frame:
             continue
         close = pd.to_numeric(frame["close"], errors="coerce").dropna()
-        close = close.loc[close.index <= as_of]
+        close = close.loc[close.index <= benchmark_as_of]
         if not close.empty:
             rows.append((symbol, close))
-    latest = [(symbol, close) for symbol, close in rows if close.index[-1] == as_of and len(close) >= 2]
+
+    # Use a single date shared by a meaningful part of the stock universe.
+    # An index provider can publish a new benchmark close before constituent
+    # prices are available; counting that sparse date produced misleading 3/0 breadth.
+    coverage_by_date = Counter()
+    for _, close in rows:
+        for date in close.index[1:]:
+            coverage_by_date[date] += 1
+    minimum_daily_coverage = max(30, (len(universe) + 1) // 2)
+    common_dates = [date for date, coverage in coverage_by_date.items() if coverage >= minimum_daily_coverage]
+    adequate_coverage = bool(common_dates)
+    as_of = max(common_dates) if adequate_coverage else benchmark_as_of
+    observed_coverage = coverage_by_date.get(as_of, 0)
+    aligned_rows = [(symbol, close.loc[close.index <= as_of]) for symbol, close in rows]
+    latest = [
+        (symbol, close) for symbol, close in aligned_rows
+        if adequate_coverage and as_of in close.index and close.index.get_loc(as_of) > 0
+    ]
     advancing = declining = unchanged = 0
     for _, close in latest:
-        delta = float(close.iloc[-1]) - float(close.iloc[-2])
+        delta = float(close.loc[as_of]) - float(close.iloc[close.index.get_loc(as_of) - 1])
         if delta > 0: advancing += 1
         elif delta < 0: declining += 1
         else: unchanged += 1
     highs = lows = both_extremes = high_low_eligible = 0
     stage_counts = {"stage1": 0, "stage2": 0, "stage3": 0, "stage4": 0, "transition": 0}
     stage_eligible = stage_insufficient = 0
-    dates = benchmark_close.index
+    dates = benchmark_close.index[benchmark_close.index <= as_of]
     stage2_daily = [0] * len(dates)
     stage4_daily = [0] * len(dates)
     eligible_daily = [0] * len(dates)
-    for _, close in rows:
+    for _, close in aligned_rows:
         if len(close) >= 252:
             window = close.iloc[-252:]
             last = float(window.iloc[-1])
@@ -248,9 +267,15 @@ def build_market_breadth(prices: dict[str, pd.DataFrame], universe: set[str], be
             "eligible": eligible,
         })
     return {
-        "as_of": as_of.strftime("%Y-%m-%d"), "universe": "XUTUM", "universe_count": len(universe),
-        "daily_coverage": len(latest), "advancing": advancing, "declining": declining, "unchanged": unchanged,
-        "advance_decline_pct": round(100 * advancing / (advancing + declining), 2) if advancing + declining else None,
+        "as_of": as_of.strftime("%Y-%m-%d"), "benchmark_as_of": benchmark_as_of.strftime("%Y-%m-%d"),
+        "universe": "XUTUM", "universe_count": len(universe),
+        "daily_coverage": len(latest) if adequate_coverage else observed_coverage,
+        "daily_coverage_threshold": minimum_daily_coverage,
+        "daily_coverage_ok": adequate_coverage,
+        "advancing": advancing if adequate_coverage else None,
+        "declining": declining if adequate_coverage else None,
+        "unchanged": unchanged if adequate_coverage else None,
+        "advance_decline_pct": round(100 * advancing / (advancing + declining), 2) if adequate_coverage and advancing + declining else None,
         "high_low_eligible": high_low_eligible, "new_highs": highs, "new_lows": lows, "both_extremes": both_extremes,
         "high_low_pct": round(100 * highs / (highs + lows), 2) if highs + lows else None,
         "stage_counts": stage_counts, "stage_eligible": stage_eligible, "stage_insufficient": stage_insufficient,
