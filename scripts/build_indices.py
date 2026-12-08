@@ -228,16 +228,24 @@ def build_market_breadth(prices: dict[str, pd.DataFrame], universe: set[str], be
     stage2_daily = [0] * len(dates)
     stage4_daily = [0] * len(dates)
     eligible_daily = [0] * len(dates)
+    high_count_daily = pd.Series(0, index=dates, dtype="int64")
+    low_count_daily = pd.Series(0, index=dates, dtype="int64")
+    high_low_eligible_daily = pd.Series(0, index=dates, dtype="int64")
     for _, close in aligned_rows:
-        if len(close) >= 252:
-            window = close.iloc[-252:]
-            last = float(window.iloc[-1])
-            is_high = last >= float(window.max()) * (1 - 1e-10)
-            is_low = last <= float(window.min()) * (1 + 1e-10)
+        rolling_high = close.rolling(252, min_periods=252).max()
+        rolling_low = close.rolling(252, min_periods=252).min()
+        has_52w = rolling_high.notna() & rolling_low.notna()
+        is_high = has_52w & (close >= rolling_high * (1 - 1e-10))
+        is_low = has_52w & (close <= rolling_low * (1 + 1e-10))
+        both = is_high & is_low
+        high_count_daily += (is_high & ~both).reindex(dates, fill_value=False).astype("int64")
+        low_count_daily += (is_low & ~both).reindex(dates, fill_value=False).astype("int64")
+        high_low_eligible_daily += has_52w.reindex(dates, fill_value=False).astype("int64")
+        if as_of in close.index and bool(has_52w.loc[as_of]):
             high_low_eligible += 1
-            if is_high and is_low: both_extremes += 1
-            elif is_high: highs += 1
-            elif is_low: lows += 1
+            if bool(both.loc[as_of]): both_extremes += 1
+            elif bool(is_high.loc[as_of]): highs += 1
+            elif bool(is_low.loc[as_of]): lows += 1
 
         stage_series = classify_price_stage(close)
         current_stage = stage_series.dropna()
@@ -256,6 +264,22 @@ def build_market_breadth(prices: dict[str, pd.DataFrame], universe: set[str], be
             eligible_daily[position] += 1
             if int(value) == 2: stage2_daily[position] += 1
             elif int(value) == 4: stage4_daily[position] += 1
+
+    net_high_lows_daily = high_count_daily - low_count_daily
+    sma20_daily = net_high_lows_daily.where(high_low_eligible_daily > 0).rolling(20, min_periods=20).mean()
+    high_low_history = []
+    for date in dates:
+        sma_value = sma20_daily.loc[date]
+        high_count = int(high_count_daily.loc[date])
+        low_count = int(low_count_daily.loc[date])
+        high_low_history.append({
+            "time": date.strftime("%Y-%m-%d"),
+            "new_highs": high_count,
+            "new_lows": low_count,
+            "net_new_highs": high_count - low_count,
+            "sma20": round(float(sma_value), 2) if pd.notna(sma_value) else None,
+            "eligible": int(high_low_eligible_daily.loc[date]),
+        })
 
     stage_history = []
     for position, date in enumerate(dates):
@@ -278,6 +302,7 @@ def build_market_breadth(prices: dict[str, pd.DataFrame], universe: set[str], be
         "advance_decline_pct": round(100 * advancing / (advancing + declining), 2) if adequate_coverage and advancing + declining else None,
         "high_low_eligible": high_low_eligible, "new_highs": highs, "new_lows": lows, "both_extremes": both_extremes,
         "high_low_pct": round(100 * highs / (highs + lows), 2) if highs + lows else None,
+        "high_low_history": high_low_history,
         "stage_counts": stage_counts, "stage_eligible": stage_eligible, "stage_insufficient": stage_insufficient,
         "stage_history": stage_history,
         "stage_method": "Fiyat bazlı haftalık 30 haftalık ortalama kullanılır. Dört haftalık eğimde ±%1 ve fiyat/ortalama mesafesinde ±%5 yaklaşık eşiklerdir; hacim kullanılmaz."

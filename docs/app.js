@@ -17,6 +17,10 @@ let stageHistoryChart;
 let stage2HistorySeries;
 let stage4HistorySeries;
 let stageHistoryRows = [];
+let highLowHistoryChart;
+let netHighLowSeries;
+let highLowSmaSeries;
+let highLowHistoryRows = [];
 
 const fmt = n => Number(n).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const dateFmt = value => new Intl.DateTimeFormat('tr-TR', { dateStyle: 'medium' }).format(new Date(value + 'T00:00:00'));
@@ -205,8 +209,67 @@ function renderStageHistory(history) {
   stageHistoryChart.timeScale().fitContent();
 }
 
+function renderHighLowHistory(history) {
+  if (!history?.length) return;
+  highLowHistoryRows = history;
+  const container = document.getElementById('high-low-history-chart');
+  const tooltip = document.getElementById('high-low-history-tooltip');
+  if (!highLowHistoryChart) {
+    highLowHistoryChart = LightweightCharts.createChart(container, {
+      width: Math.max(1, Math.round(container.clientWidth)),
+      height: Math.max(1, Math.round(container.clientHeight)),
+      layout: { background: { color: '#0d1726' }, textColor: '#91a2b8' },
+      grid: { vertLines: { color: '#1d2a3d' }, horzLines: { color: '#1d2a3d' } },
+      rightPriceScale: { borderColor: '#28374c', scaleMargins: { top: 0.12, bottom: 0.12 } },
+      timeScale: { borderColor: '#28374c', timeVisible: false, rightOffset: 2 },
+      crosshair: { mode: 0 },
+    });
+    container.appendChild(tooltip);
+    netHighLowSeries = highLowHistoryChart.addHistogramSeries({
+      base: 0,
+      priceFormat: { type: 'price', precision: 0, minMove: 1 },
+      lastValueVisible: false,
+      priceLineVisible: false,
+    });
+    highLowSmaSeries = highLowHistoryChart.addLineSeries({
+      color: '#f2bd18',
+      lineWidth: 2,
+      priceFormat: { type: 'price', precision: 1, minMove: 0.1 },
+      title: 'SMA 20',
+      lastValueVisible: true,
+      priceLineVisible: false,
+    });
+    highLowHistoryChart.subscribeCrosshairMove(param => {
+      if (!param.point || !param.time) { tooltip.hidden = true; return; }
+      const key = dateKey(param.time);
+      const row = highLowHistoryRows.find(item => item.time === key);
+      if (!row) { tooltip.hidden = true; return; }
+      const signed = value => `${value > 0 ? '+' : ''}${Number(value).toLocaleString('tr-TR', { maximumFractionDigits: 0 })}`;
+      const smaText = row.sma20 == null ? '—' : signed(row.sma20);
+      tooltip.innerHTML = `<strong>${dateFmt(key)}</strong><span>Net yeni zirve − dip <b>${signed(row.net_new_highs)}</b></span><span class="high-low-components">Yeni zirve ${row.new_highs} · Yeni dip ${row.new_lows}</span><span class="high-low-sma">20 günlük SMA <b>${smaText}</b></span>`;
+      tooltip.hidden = false;
+      const bounds = container.getBoundingClientRect();
+      const tipWidth = tooltip.offsetWidth || 190;
+      tooltip.style.left = `${Math.max(6, Math.min(bounds.width - tipWidth - 6, param.point.x + 12))}px`;
+      tooltip.style.top = `${Math.max(6, Math.min(bounds.height - 86, param.point.y + 12))}px`;
+    });
+    new ResizeObserver(entries => {
+      const rect = entries[0]?.contentRect;
+      if (rect?.width > 0 && rect?.height > 0) highLowHistoryChart.resize(Math.round(rect.width), Math.round(rect.height));
+    }).observe(container);
+  }
+  netHighLowSeries.setData(history.map(item => ({
+    time: item.time,
+    value: item.net_new_highs,
+    color: item.net_new_highs >= 0 ? '#42c7a5' : '#ff697d',
+  })));
+  highLowSmaSeries.setData(history.filter(item => item.sma20 != null).map(item => ({ time: item.time, value: item.sma20 })));
+  highLowHistoryChart.timeScale().fitContent();
+}
+
 function renderMarketBreadth(report) {
   if (!report) return;
+  renderHighLowHistory(report.high_low_history);
   renderStageHistory(report.stage_history);
   const pct = value => value == null ? '—' : `${Number(value).toLocaleString('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`;
   document.getElementById('breadth-date').textContent = `Kapanış verisi • ${dateFmt(report.as_of)}`;
