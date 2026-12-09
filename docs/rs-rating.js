@@ -45,8 +45,8 @@
        render();
      }));
    }else if(view==="viop"){
-     titleNode.textContent="VİOP payları • XU100 karşılaştırması";
-     methodNode.textContent="VİOP pay vadeli sözleşmelerinin dayanak hisseleri gösterilir. RS puanı, ilgili dönemde hissenin XU100’e göre performansının tüm güncel XUTUM hisseleri içindeki yüzdelik sırasıdır.";
+     titleNode.textContent="VİOP varlıkları • XU100 karşılaştırması";
+     methodNode.textContent="VİOP pay vadeli dayanakları ve TRALT/TRMET kıymetli maden sertifikaları gösterilir. RS puanı, ilgili dönemde varlığın XU100’e göre performansının tüm güncel XUTUM içindeki yüzdelik sırasıdır.";
      tableHead.innerHTML="<tr><th>Rank</th><th>Hisse Kodu</th><th>Sektör</th><th>RS 1A</th><th>RS 3A</th><th>RS 6A</th></tr>";
      rowsNode.innerHTML=sorted.map((row,index)=>'<tr><td class="rs-rank">'+(row.ratings?.[period]==null?"—":index+1)+'</td><td class="rs-ticker">'+escapeHtml(row.ticker)+'</td><td class="rs-sector">'+escapeHtml(row.sector||"—")+'</td>'+ratingCells(row)+'</tr>').join("");
    }else{
@@ -59,12 +59,12 @@
    viewButtons.forEach(button=>button.classList.toggle("active",button.dataset.view===view));
    if(exportButton)exportButton.hidden=view!=="stocks";
    const shownDate=view==="sectors"?sectorAsOf:asOf;
-   metaNode.textContent="Veri tarihi: "+new Intl.DateTimeFormat("tr-TR",{dateStyle:"long",timeZone:"UTC"}).format(new Date(shownDate+"T12:00:00Z"))+" • Referans: XU100 • "+(view==="sectors"?"Sektör evreni: güncel XUTUM":view==="viop"?"VİOP pay vadeli dayanakları":"Hisse evreni: güncel XUTUM");
+   metaNode.textContent="Veri tarihi: "+new Intl.DateTimeFormat("tr-TR",{dateStyle:"long",timeZone:"UTC"}).format(new Date(shownDate+"T12:00:00Z"))+" • Referans: XU100 • "+(view==="sectors"?"Sektör evreni: güncel XUTUM":view==="viop"?"VİOP pay ve kıymetli maden sertifikası dayanakları":"Hisse evreni: güncel XUTUM");
    if(view==="sectors"){
      const openCount=stockRows.filter(row=>row.sector===expandedSector).length;
      statusNode.textContent=expandedSector?expandedSector+" altında "+openCount+" hisse gösteriliyor.":sorted.length+" sektör hazır. Hisseleri açmak için bir sektöre basın.";
    }else if(view==="viop"){
-     statusNode.textContent=viopRows.length+" VİOP payı için RS Rating hazır.";
+     statusNode.textContent=viopRows.length+" VİOP varlığı için RS Rating hazır.";
    }else{
      statusNode.textContent=stockRows.length+" hisse için RS Rating hazır • "+stockRows.filter(row=>Number(row.ratings?.["1m"])>80).length+" hissede 1A RS >80.";
    }
