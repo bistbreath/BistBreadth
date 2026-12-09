@@ -8,7 +8,7 @@
  const viewButtons=[...document.querySelectorAll("[data-view]")];
  const exportButton=document.getElementById("rs-export-tv");
  const tableHead=document.querySelector(".rs-table thead");
- let stockRows=[],sectorRows=[],period="3m",view="stocks",expandedSector="",asOf="",sectorAsOf="",updatedAt="",refreshing=false;
+ let stockRows=[],sectorRows=[],viopRows=[],period="3m",view="stocks",expandedSector="",asOf="",sectorAsOf="",updatedAt="",refreshing=false;
  const numberFormat=new Intl.NumberFormat("tr-TR",{maximumFractionDigits:0});
  const val=(row,key)=>row.ratings?.[key]==null?"—":numberFormat.format(row.ratings[key]);
  const tone=(row,key)=>row.ratings?.[key]==null?"":row.ratings[key]>=70?"strong":row.ratings[key]<30?"weak":"";
@@ -25,7 +25,7 @@
    return ["1m","3m","6m"].map(key=>'<td><span class="rs-value '+tone(row,key)+'">'+val(row,key)+'</span></td>').join("");
  }
  function render(){
-   const source=view==="sectors"?sectorRows:stockRows;
+   const source=view==="sectors"?sectorRows:view==="viop"?viopRows:stockRows;
    const sorted=sortRows(source);
    if(view==="sectors"){
      titleNode.textContent="BIST sektörleri • XU100 karşılaştırması";
@@ -44,6 +44,11 @@
        expandedSector=expandedSector===name?"":name;
        render();
      }));
+   }else if(view==="viop"){
+     titleNode.textContent="VİOP payları • XU100 karşılaştırması";
+     methodNode.textContent="VİOP pay vadeli sözleşmelerinin dayanak hisseleri gösterilir. RS puanı, ilgili dönemde hissenin XU100’e göre performansının tüm güncel XUTUM hisseleri içindeki yüzdelik sırasıdır.";
+     tableHead.innerHTML="<tr><th>Rank</th><th>Hisse Kodu</th><th>Sektör</th><th>RS 1A</th><th>RS 3A</th><th>RS 6A</th></tr>";
+     rowsNode.innerHTML=sorted.map((row,index)=>'<tr><td class="rs-rank">'+(row.ratings?.[period]==null?"—":index+1)+'</td><td class="rs-ticker">'+escapeHtml(row.ticker)+'</td><td class="rs-sector">'+escapeHtml(row.sector||"—")+'</td>'+ratingCells(row)+'</tr>').join("");
    }else{
      titleNode.textContent="BIST hisseleri • XU100 karşılaştırması";
      methodNode.textContent="RS Rating, ilgili dönemde hissenin XU100’e göre performansının mevcut XUTUM hisseleri içindeki yüzdelik sırasıdır. 100 en güçlü, 0 en zayıf göreli performansı gösterir. Sıralama seçilen döneme göre yapılır.";
@@ -52,12 +57,14 @@
    }
    buttons.forEach(button=>button.classList.toggle("active",button.dataset.period===period));
    viewButtons.forEach(button=>button.classList.toggle("active",button.dataset.view===view));
-   if(exportButton)exportButton.hidden=view==="sectors";
+   if(exportButton)exportButton.hidden=view!=="stocks";
    const shownDate=view==="sectors"?sectorAsOf:asOf;
-   metaNode.textContent="Veri tarihi: "+new Intl.DateTimeFormat("tr-TR",{dateStyle:"long",timeZone:"UTC"}).format(new Date(shownDate+"T12:00:00Z"))+" • Referans: XU100 • "+(view==="sectors"?"Sektör evreni: güncel XUTUM":"Hisse evreni: güncel XUTUM");
+   metaNode.textContent="Veri tarihi: "+new Intl.DateTimeFormat("tr-TR",{dateStyle:"long",timeZone:"UTC"}).format(new Date(shownDate+"T12:00:00Z"))+" • Referans: XU100 • "+(view==="sectors"?"Sektör evreni: güncel XUTUM":view==="viop"?"VİOP pay vadeli dayanakları":"Hisse evreni: güncel XUTUM");
    if(view==="sectors"){
      const openCount=stockRows.filter(row=>row.sector===expandedSector).length;
      statusNode.textContent=expandedSector?expandedSector+" altında "+openCount+" hisse gösteriliyor.":sorted.length+" sektör hazır. Hisseleri açmak için bir sektöre basın.";
+   }else if(view==="viop"){
+     statusNode.textContent=viopRows.length+" VİOP payı için RS Rating hazır.";
    }else{
      statusNode.textContent=stockRows.length+" hisse için RS Rating hazır • "+stockRows.filter(row=>Number(row.ratings?.["1m"])>80).length+" hissede 1A RS >80.";
    }
@@ -87,11 +94,14 @@
      updatedAt=data.updated_at||data.as_of||"";
      stockRows=data.rows||[];
      sectorRows=data.sector_rows||[];
+     viopRows=data.viop_rows||[];
      asOf=data.as_of;
      sectorAsOf=data.sector_as_of||data.as_of;
      if(exportButton)exportButton.disabled=false;
      const sectorButton=viewButtons.find(button=>button.dataset.view==="sectors");
      if(sectorButton)sectorButton.disabled=!sectorRows.length;
+     const viopButton=viewButtons.find(button=>button.dataset.view==="viop");
+     if(viopButton)viopButton.disabled=!viopRows.length;
      render();
    }catch(error){
      if(!silent){statusNode.textContent=error.message;metaNode.textContent="Veri kaynağı bekleniyor."}

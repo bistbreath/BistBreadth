@@ -28,6 +28,16 @@ HISTORICAL_MEMBERS_URL = (
     "data/bist_constituents.csv"
 )
 BASE_VALUE = 1000.0
+# Current share-futures underlyings listed by Borsa İstanbul for VİOP.
+# Commodity certificates TRALT/TRMET and non-share instruments are excluded.
+VIOP_SHARE_FUTURES = {
+    "AEFES", "AKBNK", "AKSEN", "ALARK", "ARCLK", "ASELS", "ASTOR", "BIMAS",
+    "BRSAN", "CIMSA", "DOAS", "DOHOL", "EKGYO", "ENJSA", "ENKAI", "EREGL",
+    "FROTO", "GARAN", "GUBRF", "HALKB", "HEKTS", "ISCTR", "KCHOL", "KRDMD",
+    "MGROS", "ODAS", "OYAKC", "PETKM", "PGSUS", "SAHOL", "SASA", "SISE",
+    "SOKM", "TAVHL", "TCELL", "THYAO", "TKFEN", "TOASO", "TSKB", "TTKOM",
+    "TUPRS", "ULKER", "VAKBN", "VESTL", "YKBNK",
+}
 PERIOD = "5y"
 SECTOR_INDEXES = [
     ("XBANK", "Bankacılık"), ("XSGRT", "Sigorta"), ("XGMYO", "Gayrimenkul Yatırım Ortaklığı"),
@@ -405,6 +415,8 @@ def build_rs_ratings(
         "method": "Hisse ve sektör RS değerleri XU100'e göre göreli performans üzerinden hesaplanır. Sektör getirisi, sınıflandırılmış güncel XUTUM hisselerinin eşit ağırlıklı ortalamasıdır.",
         "rows": rows,
         "sector_rows": sector_rows,
+        "viop_rows": [row for row in rows if row["ticker"] in VIOP_SHARE_FUTURES],
+        "viop_universe": "Borsa İstanbul VİOP pay vadeli dayanakları; RS yüzdelikleri güncel XUTUM evreninde hesaplanır.",
     }
 
 
@@ -671,6 +683,7 @@ def main() -> None:
                 f"sector ratings use provider data as of {sector_as_of}"
             )
             rs_ratings["rows"] = published_rs.get("rows", [])
+            rs_ratings["viop_rows"] = published_rs.get("viop_rows", [])
             rs_ratings["as_of"] = published_rs["as_of"]
             rs_ratings["sector_as_of"] = sector_as_of
         else:
