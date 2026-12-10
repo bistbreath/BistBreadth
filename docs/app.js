@@ -21,9 +21,6 @@ let highLowHistoryChart;
 let netHighLowSeries;
 let highLowSmaSeries;
 let highLowHistoryRows = [];
-let bacChart;
-let bacSeries;
-let bacTooltip;
 
 const fmt = n => Number(n).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const dateFmt = value => new Intl.DateTimeFormat('tr-TR', { dateStyle: 'medium' }).format(new Date(value + 'T00:00:00'));
@@ -118,61 +115,6 @@ function showRange(range) {
   const key = from.toISOString().slice(0, 10);
   series.setData(range === 'all' ? candles : candles.filter(row => row.time >= key));
   chart.timeScale().fitContent();
-  updateBacTradingValue(data?.bac_trading_value || []);
-}
-
-function formatBacAmount(value) {
-  return '$' + (value / 1e9).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' milyar';
-}
-
-function updateBacTradingValue(history) {
-  if (!history?.length || !selectedIndex?.candles?.length) return;
-  const container = document.getElementById('bac-trading-chart');
-  if (!bacChart) {
-    bacChart = LightweightCharts.createChart(container, {
-      width: Math.max(1, Math.round(container.clientWidth)),
-      height: Math.max(1, Math.round(container.clientHeight)),
-      layout: { background: { color: '#0d1726' }, textColor: '#91a2b8' },
-      grid: { vertLines: { color: '#1d2a3d' }, horzLines: { color: '#1d2a3d' } },
-      rightPriceScale: { borderColor: '#28374c', scaleMargins: { top: 0.12, bottom: 0.12 } },
-      timeScale: { borderColor: '#28374c', timeVisible: false, rightOffset: 2 },
-      crosshair: { mode: 0 },
-    });
-    bacSeries = bacChart.addLineSeries({
-      color: '#f2bd18',
-      lineWidth: 2,
-      priceFormat: { type: 'custom', minMove: 1, formatter: value => '$' + (value / 1e9).toLocaleString('tr-TR', { maximumFractionDigits: 1 }) + ' mlrd' },
-      title: 'BAC günlük işlem tutarı',
-      lastValueVisible: true,
-      priceLineVisible: false,
-    });
-    bacTooltip = document.createElement('div');
-    bacTooltip.className = 'bac-chart-tooltip';
-    bacTooltip.hidden = true;
-    container.appendChild(bacTooltip);
-    bacChart.subscribeCrosshairMove(param => {
-      if (!param.point || !param.time || !param.seriesData) { bacTooltip.hidden = true; return; }
-      const point = param.seriesData.get(bacSeries);
-      if (!point) { bacTooltip.hidden = true; return; }
-      const day = dateKey(point.time || param.time);
-      bacTooltip.innerHTML = '<strong>' + dateFmt(day) + '</strong><span>İşlem gören hisse sayısı × kapanış fiyatı</span><b>' + formatBacAmount(point.value) + '</b>';
-      bacTooltip.hidden = false;
-      const bounds = container.getBoundingClientRect();
-      const width = bacTooltip.offsetWidth || 220;
-      bacTooltip.style.left = Math.max(8, Math.min(bounds.width - width - 8, param.point.x + 12)) + 'px';
-      bacTooltip.style.top = Math.max(8, Math.min(bounds.height - 78, param.point.y + 12)) + 'px';
-    });
-    new ResizeObserver(entries => {
-      const rect = entries[0]?.contentRect;
-      if (rect?.width > 0 && rect?.height > 0) bacChart.resize(Math.round(rect.width), Math.round(rect.height));
-    }).observe(container);
-  }
-  const last = new Date(history[history.length - 1].time + 'T00:00:00');
-  const from = new Date(last);
-  if (selectedRange !== 'all') from.setMonth(from.getMonth() - rangeMonths[selectedRange]);
-  const start = selectedRange === 'all' ? history[0].time : from.toISOString().slice(0, 10);
-  bacSeries.setData(history.filter(row => row.time >= start).map(row => ({ time: row.time, value: row.value })));
-  bacChart.timeScale().fitContent();
 }
 
 function renderFollowThrough(report) {
