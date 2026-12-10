@@ -38,7 +38,7 @@ VIOP_RATING_TICKERS = {
     "SOKM", "TAVHL", "TCELL", "THYAO", "TKFEN", "TOASO", "TSKB", "TTKOM",
     "TRALT", "TRMET", "TUPRS", "ULKER", "VAKBN", "VESTL", "YKBNK",
 }
-PERIOD = "5y"
+PERIOD = "5y"  # Re-scan recent closes on every scheduled or manual refresh.
 SECTOR_INDEXES = [
     ("XBANK", "Bankacılık"), ("XSGRT", "Sigorta"), ("XGMYO", "Gayrimenkul Yatırım Ortaklığı"),
     ("XHOLD", "Holding ve Yatırım"), ("XBLSM", "Bilişim"), ("XGIDA", "Gıda ve İçecek"),
