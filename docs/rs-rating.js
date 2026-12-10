@@ -41,10 +41,10 @@
      tableHead.innerHTML='<tr><th>Rank</th><th>Sektör / Hisse</th>'+ratingHeaders()+'</tr>';
      rowsNode.innerHTML=sorted.map((sector,index)=>{
        const isOpen=expandedSector===sector.sector;
-       const parent='<tr class="rs-sector-parent"><td class="rs-rank">'+(sector.ratings?.[period]==null?"—":index+1)+'</td><td class="rs-sector-name"><button type="button" class="rs-sector-link" data-sector-name="'+escapeHtml(sector.sector)+'" aria-expanded="'+isOpen+'" aria-label="'+escapeHtml(sector.sector)+(isOpen?" hisselerini kapat":" sektöründeki hisseleri göster")+'"><span class="rs-sector-caret" aria-hidden="true">'+(isOpen?"−":"+")+'</span>'+escapeHtml(sector.sector)+'</button></td>'+ratingCells(sector)+'</tr>';
+       const parent='<tr class="rs-sector-parent"><td class="rs-rank">'+(sector.ratings?.[sortKey]==null?"—":index+1)+'</td><td class="rs-sector-name"><button type="button" class="rs-sector-link" data-sector-name="'+escapeHtml(sector.sector)+'" aria-expanded="'+isOpen+'" aria-label="'+escapeHtml(sector.sector)+(isOpen?" hisselerini kapat":" sektöründeki hisseleri göster")+'"><span class="rs-sector-caret" aria-hidden="true">'+(isOpen?"−":"+")+'</span>'+escapeHtml(sector.sector)+'</button></td>'+ratingCells(sector)+'</tr>';
        if(!isOpen)return parent;
        const members=sortRows(stockRows.filter(row=>row.sector===sector.sector));
-       const children=members.map((row,childIndex)=>'<tr class="rs-sector-stock-row"><td class="rs-rank">'+(row.ratings?.[period]==null?"—":childIndex+1)+'</td><td class="rs-sector-stock">'+escapeHtml(row.ticker)+'</td>'+ratingCells(row)+'</tr>').join("");
+       const children=members.map((row,childIndex)=>'<tr class="rs-sector-stock-row"><td class="rs-rank">'+(row.ratings?.[sortKey]==null?"—":childIndex+1)+'</td><td class="rs-sector-stock">'+escapeHtml(row.ticker)+'</td>'+ratingCells(row)+'</tr>').join("");
        return parent+children;
      }).join("");
      rowsNode.querySelectorAll("[data-sector-name]").forEach(button=>button.addEventListener("click",()=>{
@@ -56,12 +56,12 @@
      titleNode.textContent="VİOP varlıkları • XU100 karşılaştırması";
      methodNode.textContent="VİOP pay vadeli dayanakları ve TRALT/TRMET kıymetli maden sertifikaları gösterilir. RS puanı, ilgili dönemde varlığın XU100’e göre performansının tüm güncel XUTUM içindeki yüzdelik sırasıdır.";
      tableHead.innerHTML='<tr><th>Rank</th><th>Hisse Kodu</th><th>Sektör</th>'+ratingHeaders()+'</tr>';
-     rowsNode.innerHTML=sorted.map((row,index)=>'<tr><td class="rs-rank">'+(row.ratings?.[period]==null?"—":index+1)+'</td><td class="rs-ticker">'+escapeHtml(row.ticker)+'</td><td class="rs-sector">'+escapeHtml(row.sector||"—")+'</td>'+ratingCells(row)+'</tr>').join("");
+     rowsNode.innerHTML=sorted.map((row,index)=>'<tr><td class="rs-rank">'+(row.ratings?.[sortKey]==null?"—":index+1)+'</td><td class="rs-ticker">'+escapeHtml(row.ticker)+'</td><td class="rs-sector">'+escapeHtml(row.sector||"—")+'</td>'+ratingCells(row)+'</tr>').join("");
    }else{
      titleNode.textContent="BIST hisseleri • XU100 karşılaştırması";
      methodNode.textContent="RS Rating, ilgili dönemde hissenin XU100’e göre performansının mevcut XUTUM hisseleri içindeki yüzdelik sırasıdır. 100 en güçlü, 0 en zayıf göreli performansı gösterir. Sıralama seçilen döneme göre yapılır.";
      tableHead.innerHTML='<tr><th>Rank</th><th>Hisse Kodu</th><th>Sektör</th>'+ratingHeaders()+'</tr>';
-     rowsNode.innerHTML=sorted.map((row,index)=>'<tr><td class="rs-rank">'+(row.ratings?.[period]==null?"—":index+1)+'</td><td class="rs-ticker">'+escapeHtml(row.ticker)+'</td><td class="rs-sector">'+escapeHtml(row.sector||"—")+'</td>'+ratingCells(row)+'</tr>').join("");
+     rowsNode.innerHTML=sorted.map((row,index)=>'<tr><td class="rs-rank">'+(row.ratings?.[sortKey]==null?"—":index+1)+'</td><td class="rs-ticker">'+escapeHtml(row.ticker)+'</td><td class="rs-sector">'+escapeHtml(row.sector||"—")+'</td>'+ratingCells(row)+'</tr>').join("");
    }
    buttons.forEach(button=>button.classList.toggle("active",button.dataset.period===period));
    viewButtons.forEach(button=>button.classList.toggle("active",button.dataset.view===view));
