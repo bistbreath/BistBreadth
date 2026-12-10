@@ -113,3 +113,17 @@
 
 .high-low-chart-card{margin-top:15px;padding:14px;border:1px solid var(--line);border-radius:11px;background:#0d1726}.high-low-chart-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.high-low-chart-heading h3{margin:0 0 4px;font-size:15px}.high-low-chart-heading p{margin:0;color:var(--muted);font-size:11px}.high-low-chart-legend{display:flex;gap:14px;color:var(--muted);font-size:11px;flex-wrap:wrap}.high-low-chart-legend span{display:flex;align-items:center;gap:6px}.net-histogram-key{width:10px;height:10px;border-radius:2px;background:#42c7a5}.sma20-key{width:16px;height:3px;border-radius:2px;background:#f2bd18}.high-low-history-chart{height:220px;position:relative;margin-top:10px}.high-low-history-tooltip{position:absolute;z-index:6;display:grid;gap:5px;min-width:175px;padding:9px 11px;border:1px solid #344760;border-radius:8px;background:#09111e;box-shadow:0 5px 18px #0008;font-size:12px;pointer-events:none}.high-low-history-tooltip[hidden]{display:none}.high-low-history-tooltip strong{color:var(--text);margin-bottom:1px}.high-low-history-tooltip b{float:right;margin-left:12px}.high-low-components{color:var(--muted);font-size:11px}.high-low-sma{color:#f2bd18}.stage-summary{margin-top:15px}
 @media(max-width:480px){.high-low-chart-card{padding:11px}.high-low-chart-heading{display:block}.high-low-chart-legend{margin-top:10px}.high-low-history-chart{height:180px}}
+
+.bac-trading-card{margin-top:13px;padding:16px;border:1px solid var(--line);border-radius:12px;background:#0d1726}
+.bac-trading-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.bac-trading-heading h3{font-size:16px;margin:0 0 5px}
+.bac-trading-heading p{font-size:11px;color:var(--muted);margin:0}
+.bac-chart-unit{font-size:11px;color:#f2d45c;white-space:nowrap}
+.bac-trading-chart{height:280px;position:relative;margin-top:10px}
+.bac-chart-tooltip{position:absolute;z-index:6;display:grid;gap:5px;min-width:205px;padding:10px 12px;border:1px solid #6b5d2a;border-radius:8px;background:#09111e;box-shadow:0 5px 18px #0008;font-size:12px;pointer-events:none}
+.bac-chart-tooltip[hidden]{display:none}
+.bac-chart-tooltip strong{color:var(--text)}
+.bac-chart-tooltip span{font-size:10px;color:var(--muted)}
+.bac-chart-tooltip b{font-size:15px;color:#f2d45c}
+.bac-trading-note{display:block;margin-top:8px;color:#8494a9;font-size:10px;line-height:1.5}
+@media(max-width:480px){.bac-trading-card{padding:11px}.bac-trading-chart{height:220px}.bac-trading-heading{display:block}.bac-chart-unit{display:block;margin-top:8px}}
