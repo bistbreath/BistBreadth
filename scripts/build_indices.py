@@ -133,6 +133,25 @@ def apply_current_members(
     return history, effective_date
 
 
+def download_bac_trading_value() -> list[dict]:
+    """Daily BAC dollar turnover: unadjusted close multiplied by reported volume."""
+    try:
+        frame = yf.Ticker("BAC").history(period=PERIOD, interval="1d", auto_adjust=False, actions=False)
+        if frame.empty or not {"Close", "Volume"}.issubset(frame.columns):
+            print("BAC trading value unavailable from Yahoo Finance")
+            return []
+        frame = frame[["Close", "Volume"]].apply(pd.to_numeric, errors="coerce").dropna()
+        frame = frame[(frame["Close"] > 0) & (frame["Volume"] > 0)]
+        frame.index = pd.to_datetime(frame.index).tz_localize(None).normalize()
+        return [
+            {"time": date.strftime("%Y-%m-%d"), "value": round(float(row["Close"] * row["Volume"]), 2)}
+            for date, row in frame[~frame.index.duplicated(keep="last")].iterrows()
+        ]
+    except Exception as error:
+        print(f"BAC trading value download failed: {error}")
+        return []
+
+
 def download_prices(symbols: list[str]) -> dict[str, pd.DataFrame]:
     result: dict[str, pd.DataFrame] = {}
     for start in range(0, len(symbols), 35):
@@ -614,6 +633,12 @@ def main() -> None:
         history[code] = add_broad_universe_ipo_dates(history[code], prices)
     rs_ratings = build_rs_ratings(prices, current["XUTUM"], sectors, fetched_at)
     market_breadth = build_market_breadth(prices, current["XUTUM"], prices.get("XU100"))
+    bac_trading_value = download_bac_trading_value()
+    if OUTPUT.exists():
+        published_data = json.loads(OUTPUT.read_text(encoding="utf-8"))
+        merged_bac = {row["time"]: row for row in published_data.get("bac_trading_value", [])}
+        merged_bac.update({row["time"]: row for row in bac_trading_value})
+        bac_trading_value = [merged_bac[day] for day in sorted(merged_bac)]
     payload = {
         "updated_at": fetched_at,
         "price_source": "Yahoo Finance (yfinance), auto-adjusted daily OHLC",
@@ -624,6 +649,7 @@ def main() -> None:
         ),
         "membership_cadence": "Historical membership archive is quarterly; broad-market IPO entries use first available quote date.",
         "market_breadth": market_breadth,
+        "bac_trading_value": bac_trading_value,
         "indexes": {},
     }
     for code, config in INDEXES.items():
@@ -665,7 +691,7 @@ def main() -> None:
 
     if write_indexes and OUTPUT.exists():
         published = json.loads(OUTPUT.read_text(encoding="utf-8"))
-        compared_keys = ("indexes", "price_source", "membership_source", "method", "membership_cadence", "market_breadth")
+        compared_keys = ("indexes", "price_source", "membership_source", "method", "membership_cadence", "market_breadth", "bac_trading_value")
         if all(published.get(key) == payload.get(key) for key in compared_keys):
             print("Keeping published index data: prices and memberships are unchanged")
             write_indexes = False
