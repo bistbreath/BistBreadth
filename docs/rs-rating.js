@@ -8,18 +8,26 @@
  const viewButtons=[...document.querySelectorAll("[data-view]")];
  const exportButton=document.getElementById("rs-export-tv");
  const tableHead=document.querySelector(".rs-table thead");
- let stockRows=[],sectorRows=[],viopRows=[],period="3m",view="stocks",expandedSector="",asOf="",sectorAsOf="",updatedAt="",refreshing=false;
+ let stockRows=[],sectorRows=[],viopRows=[],period="3m",sortKey="3m",sortDirection="desc",view="stocks",expandedSector="",asOf="",sectorAsOf="",updatedAt="",refreshing=false;
  const numberFormat=new Intl.NumberFormat("tr-TR",{maximumFractionDigits:0});
  const val=(row,key)=>row.ratings?.[key]==null?"—":numberFormat.format(row.ratings[key]);
  const tone=(row,key)=>row.ratings?.[key]==null?"":row.ratings[key]>=70?"strong":row.ratings[key]<30?"weak":"";
  const escapeHtml=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
  function sortRows(rows){
    return [...rows].sort((a,b)=>{
-     const av=a.ratings?.[period],bv=b.ratings?.[period];
+     const av=a.ratings?.[sortKey],bv=b.ratings?.[sortKey];
      if(av==null&&bv==null)return (a.ticker||a.sector).localeCompare(b.ticker||b.sector);
      if(av==null)return 1;if(bv==null)return -1;
-     return bv-av||(a.ticker||a.sector).localeCompare(b.ticker||b.sector);
+     return (sortDirection==="asc"?av-bv:bv-av)||(a.ticker||a.sector).localeCompare(b.ticker||b.sector);
    });
+ }
+ function ratingHeaders(){
+   return ["1m","3m","6m"].map((key,index)=>{
+     const label=["RS 1A","RS 3A","RS 6A"][index];
+     const active=sortKey===key;
+     const arrow=active?(sortDirection==="asc"?" ▲":" ▼"):"";
+     return '<th aria-sort="'+(active?(sortDirection==="asc"?"ascending":"descending"):"none")+'"><button type="button" class="rs-sort-button" data-sort-key="'+key+'" aria-label="'+label+' sütununa göre sırala">'+label+arrow+'</button></th>';
+   }).join("");
  }
  function ratingCells(row){
    return ["1m","3m","6m"].map(key=>'<td><span class="rs-value '+tone(row,key)+'">'+val(row,key)+'</span></td>').join("");
@@ -30,7 +38,7 @@
    if(view==="sectors"){
      titleNode.textContent="BIST sektörleri • XU100 karşılaştırması";
      methodNode.textContent="Sektör puanı, o sektördeki güncel XUTUM hisselerinin eşit ağırlıklı XU100’e göre ortalama performansının sektörler arasındaki yüzdelik sırasıdır. Hisse listesini görmek için sektöre basın.";
-     tableHead.innerHTML="<tr><th>Rank</th><th>Sektör / Hisse</th><th>RS 1A</th><th>RS 3A</th><th>RS 6A</th></tr>";
+     tableHead.innerHTML='<tr><th>Rank</th><th>Sektör / Hisse</th>'+ratingHeaders()+'</tr>';
      rowsNode.innerHTML=sorted.map((sector,index)=>{
        const isOpen=expandedSector===sector.sector;
        const parent='<tr class="rs-sector-parent"><td class="rs-rank">'+(sector.ratings?.[period]==null?"—":index+1)+'</td><td class="rs-sector-name"><button type="button" class="rs-sector-link" data-sector-name="'+escapeHtml(sector.sector)+'" aria-expanded="'+isOpen+'" aria-label="'+escapeHtml(sector.sector)+(isOpen?" hisselerini kapat":" sektöründeki hisseleri göster")+'"><span class="rs-sector-caret" aria-hidden="true">'+(isOpen?"−":"+")+'</span>'+escapeHtml(sector.sector)+'</button></td>'+ratingCells(sector)+'</tr>';
@@ -47,12 +55,12 @@
    }else if(view==="viop"){
      titleNode.textContent="VİOP varlıkları • XU100 karşılaştırması";
      methodNode.textContent="VİOP pay vadeli dayanakları ve TRALT/TRMET kıymetli maden sertifikaları gösterilir. RS puanı, ilgili dönemde varlığın XU100’e göre performansının tüm güncel XUTUM içindeki yüzdelik sırasıdır.";
-     tableHead.innerHTML="<tr><th>Rank</th><th>Hisse Kodu</th><th>Sektör</th><th>RS 1A</th><th>RS 3A</th><th>RS 6A</th></tr>";
+     tableHead.innerHTML='<tr><th>Rank</th><th>Hisse Kodu</th><th>Sektör</th>'+ratingHeaders()+'</tr>';
      rowsNode.innerHTML=sorted.map((row,index)=>'<tr><td class="rs-rank">'+(row.ratings?.[period]==null?"—":index+1)+'</td><td class="rs-ticker">'+escapeHtml(row.ticker)+'</td><td class="rs-sector">'+escapeHtml(row.sector||"—")+'</td>'+ratingCells(row)+'</tr>').join("");
    }else{
      titleNode.textContent="BIST hisseleri • XU100 karşılaştırması";
      methodNode.textContent="RS Rating, ilgili dönemde hissenin XU100’e göre performansının mevcut XUTUM hisseleri içindeki yüzdelik sırasıdır. 100 en güçlü, 0 en zayıf göreli performansı gösterir. Sıralama seçilen döneme göre yapılır.";
-     tableHead.innerHTML="<tr><th>Rank</th><th>Hisse Kodu</th><th>Sektör</th><th>RS 1A</th><th>RS 3A</th><th>RS 6A</th></tr>";
+     tableHead.innerHTML='<tr><th>Rank</th><th>Hisse Kodu</th><th>Sektör</th>'+ratingHeaders()+'</tr>';
      rowsNode.innerHTML=sorted.map((row,index)=>'<tr><td class="rs-rank">'+(row.ratings?.[period]==null?"—":index+1)+'</td><td class="rs-ticker">'+escapeHtml(row.ticker)+'</td><td class="rs-sector">'+escapeHtml(row.sector||"—")+'</td>'+ratingCells(row)+'</tr>').join("");
    }
    buttons.forEach(button=>button.classList.toggle("active",button.dataset.period===period));
@@ -69,7 +77,15 @@
      statusNode.textContent=stockRows.length+" hisse için RS Rating hazır • "+stockRows.filter(row=>Number(row.ratings?.["1m"])>80).length+" hissede 1A RS >80.";
    }
  }
- buttons.forEach(button=>button.addEventListener("click",()=>{period=button.dataset.period;render()}));
+ buttons.forEach(button=>button.addEventListener("click",()=>{period=button.dataset.period;sortKey=period;sortDirection="desc";render()}));
+ tableHead.addEventListener("click",event=>{
+   const button=event.target.closest("[data-sort-key]");
+   if(!button)return;
+   const key=button.dataset.sortKey;
+   if(sortKey===key)sortDirection=sortDirection==="desc"?"asc":"desc";
+   else{sortKey=key;sortDirection="desc"}
+   render();
+ });
  viewButtons.forEach(button=>button.addEventListener("click",()=>{
    view=button.dataset.view;
    if(view!=="sectors")expandedSector="";
