@@ -66,7 +66,7 @@ def main():
     if len(releases) < 2:
         raise RuntimeError("Could not locate two official SEP releases")
     parsed = [parse_projection(item) for item in releases[-2:]]
-    payload = {"checkedAt": datetime.datetime.now(datetime.timezone.utc).date().isoformat(), "releases": parsed}
+    payload = {"checkedAt": parsed[-1]["date"], "releases": parsed}
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
