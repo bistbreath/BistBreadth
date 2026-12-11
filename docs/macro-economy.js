@@ -20,8 +20,8 @@
    const col=labels.indexOf(String(p.year));if(col<0)continue;
    const peers=grouped.get(p.year+'|'+p.rate),idx=peers.indexOf(p),dx=jitter[idx%jitter.length]+(Math.floor(idx/jitter.length)-Math.floor((peers.length-1)/jitter.length/2))*15;
    const c=el('circle',{cx:x(col)+dx,cy:y(p.rate),r:3.1,class:'dot-point',tabindex:'0'});
-   c.append(el('title'));c.firstChild.textContent=`${item.label} • ${p.year} • ${Number(p.rate).toFixed(3)}% • ${p.count} katılımcı`;
-   c.addEventListener('mouseenter',()=>{const tip=document.getElementById('dot-tooltip');tip.textContent=`${item.label} · ${p.year} · ${Number(p.rate).toFixed(3)}% · ${p.count} katılımcı`;tip.style.display='block';});
+   c.append(el('title'));c.firstChild.textContent=`${item.label} • ${p.year} • ${Number(p.rate).toFixed(3)}% • ${peers.length} katılımcı`;
+   c.addEventListener('mouseenter',()=>{const tip=document.getElementById('dot-tooltip');tip.textContent=`${item.label} · ${p.year} · ${Number(p.rate).toFixed(3)}% · ${peers.length} katılımcı`;tip.style.display='block';});
    c.addEventListener('mousemove',e=>{const tip=document.getElementById('dot-tooltip');tip.style.left=(e.clientX+12)+'px';tip.style.top=(e.clientY+12)+'px';});
    c.addEventListener('mouseleave',()=>document.getElementById('dot-tooltip').style.display='none');
    svg.append(c);
