@@ -1,5 +1,11 @@
 name: Refresh free Fed futures expectations
 on:
+  push:
+    paths:
+      - ".github/workflows/refresh-fed-futures-expectations.yml"
+      - "scripts/build_fed_futures_expectations.py"
+      - "docs/macro-economy.html"
+      - "docs/fed-futures.js"
   schedule:
     - cron: "30 22 * * 1-5"
   workflow_dispatch:
