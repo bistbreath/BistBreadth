@@ -1,0 +1,913 @@
+{
+  "checkedAt": "2026-12-11",
+  "releases": [
+    {
+      "date": "2026-09-16",
+      "label": "Sept Dots",
+      "source": "https://www.federalreserve.gov/monetarypolicy/fomcprojtabl20260916.htm",
+      "years": [
+        "2026",
+        "2027",
+        "2028",
+        "2029",
+        "Longer run"
+      ],
+      "points": [
+        {
+          "year": "2026",
+          "rate": 4.375,
+          "count": 1
+        },
+        {
+          "year": "2026",
+          "rate": 4.375,
+          "count": 1
+        },
+        {
+          "year": "2026",
+          "rate": 4.375,
+          "count": 1
+        },
+        {
+          "year": "2026",
+          "rate": 4.375,
+          "count": 1
+        },
+        {
+          "year": "2026",
+          "rate": 4.125,
+          "count": 1
+        },
+        {
+          "year": "2026",
+          "rate": 4.125,
+          "count": 1
+        },
+        {
+          "year": "2026",
+          "rate": 4.125,
+          "count": 1
+        },
+        {
+          "year": "2026",
+          "rate": 4.125,
+          "count": 1
+        },
+        {
+          "year": "2026",
+          "rate": 4.125,
+          "count": 1
+        },
+        {
+          "year": "2026",
+          "rate": 4.125,
+          "count": 1
+        },
+        {
+          "year": "2026",
+          "rate": 4.125,
+          "count": 1
+        },
+        {
+          "year": "2026",
+          "rate": 4.125,
+          "count": 1
+        },
+        {
+          "year": "2026",
+          "rate": 4.125,
+          "count": 1
+        },
+        {
+          "year": "2026",
+          "rate": 4.125,
+          "count": 1
+        },
+        {
+          "year": "2026",
+          "rate": 4.125,
+          "count": 1
+        },
+        {
+          "year": "2026",
+          "rate": 4.125,
+          "count": 1
+        },
+        {
+          "year": "2026",
+          "rate": 3.875,
+          "count": 1
+        },
+        {
+          "year": "2026",
+          "rate": 3.875,
+          "count": 1
+        },
+        {
+          "year": "2027",
+          "rate": 4.375,
+          "count": 1
+        },
+        {
+          "year": "2027",
+          "rate": 4.375,
+          "count": 1
+        },
+        {
+          "year": "2027",
+          "rate": 4.375,
+          "count": 1
+        },
+        {
+          "year": "2027",
+          "rate": 4.375,
+          "count": 1
+        },
+        {
+          "year": "2027",
+          "rate": 4.375,
+          "count": 1
+        },
+        {
+          "year": "2027",
+          "rate": 4.375,
+          "count": 1
+        },
+        {
+          "year": "2027",
+          "rate": 4.375,
+          "count": 1
+        },
+        {
+          "year": "2027",
+          "rate": 4.375,
+          "count": 1
+        },
+        {
+          "year": "2027",
+          "rate": 4.125,
+          "count": 1
+        },
+        {
+          "year": "2027",
+          "rate": 4.125,
+          "count": 1
+        },
+        {
+          "year": "2027",
+          "rate": 4.125,
+          "count": 1
+        },
+        {
+          "year": "2027",
+          "rate": 4.125,
+          "count": 1
+        },
+        {
+          "year": "2027",
+          "rate": 4.125,
+          "count": 1
+        },
+        {
+          "year": "2027",
+          "rate": 4.125,
+          "count": 1
+        },
+        {
+          "year": "2027",
+          "rate": 3.625,
+          "count": 1
+        },
+        {
+          "year": "2027",
+          "rate": 3.625,
+          "count": 1
+        },
+        {
+          "year": "2027",
+          "rate": 3.625,
+          "count": 1
+        },
+        {
+          "year": "2027",
+          "rate": 3.125,
+          "count": 1
+        },
+        {
+          "year": "2028",
+          "rate": 4.125,
+          "count": 1
+        },
+        {
+          "year": "2028",
+          "rate": 4.125,
+          "count": 1
+        },
+        {
+          "year": "2028",
+          "rate": 4.125,
+          "count": 1
+        },
+        {
+          "year": "2028",
+          "rate": 4.125,
+          "count": 1
+        },
+        {
+          "year": "2028",
+          "rate": 3.875,
+          "count": 1
+        },
+        {
+          "year": "2028",
+          "rate": 3.875,
+          "count": 1
+        },
+        {
+          "year": "2028",
+          "rate": 3.875,
+          "count": 1
+        },
+        {
+          "year": "2028",
+          "rate": 3.875,
+          "count": 1
+        },
+        {
+          "year": "2028",
+          "rate": 3.875,
+          "count": 1
+        },
+        {
+          "year": "2028",
+          "rate": 3.625,
+          "count": 1
+        },
+        {
+          "year": "2028",
+          "rate": 3.625,
+          "count": 1
+        },
+        {
+          "year": "2028",
+          "rate": 3.625,
+          "count": 1
+        },
+        {
+          "year": "2028",
+          "rate": 3.375,
+          "count": 1
+        },
+        {
+          "year": "2028",
+          "rate": 3.125,
+          "count": 1
+        },
+        {
+          "year": "2028",
+          "rate": 3.125,
+          "count": 1
+        },
+        {
+          "year": "2028",
+          "rate": 3.125,
+          "count": 1
+        },
+        {
+          "year": "2028",
+          "rate": 3.125,
+          "count": 1
+        },
+        {
+          "year": "2029",
+          "rate": 3.875,
+          "count": 1
+        },
+        {
+          "year": "2029",
+          "rate": 3.875,
+          "count": 1
+        },
+        {
+          "year": "2029",
+          "rate": 3.875,
+          "count": 1
+        },
+        {
+          "year": "2029",
+          "rate": 3.625,
+          "count": 1
+        },
+        {
+          "year": "2029",
+          "rate": 3.625,
+          "count": 1
+        },
+        {
+          "year": "2029",
+          "rate": 3.625,
+          "count": 1
+        },
+        {
+          "year": "2029",
+          "rate": 3.625,
+          "count": 1
+        },
+        {
+          "year": "2029",
+          "rate": 3.625,
+          "count": 1
+        },
+        {
+          "year": "2029",
+          "rate": 3.625,
+          "count": 1
+        },
+        {
+          "year": "2029",
+          "rate": 3.625,
+          "count": 1
+        },
+        {
+          "year": "2029",
+          "rate": 3.375,
+          "count": 1
+        },
+        {
+          "year": "2029",
+          "rate": 3.375,
+          "count": 1
+        },
+        {
+          "year": "2029",
+          "rate": 3.125,
+          "count": 1
+        },
+        {
+          "year": "2029",
+          "rate": 3.125,
+          "count": 1
+        },
+        {
+          "year": "2029",
+          "rate": 3.125,
+          "count": 1
+        },
+        {
+          "year": "2029",
+          "rate": 3.125,
+          "count": 1
+        },
+        {
+          "year": "2029",
+          "rate": 2.875,
+          "count": 1
+        },
+        {
+          "year": "Longer run",
+          "rate": 3.875,
+          "count": 1
+        },
+        {
+          "year": "Longer run",
+          "rate": 3.875,
+          "count": 1
+        },
+        {
+          "year": "Longer run",
+          "rate": 3.75,
+          "count": 1
+        },
+        {
+          "year": "Longer run",
+          "rate": 3.625,
+          "count": 1
+        },
+        {
+          "year": "Longer run",
+          "rate": 3.625,
+          "count": 1
+        },
+        {
+          "year": "Longer run",
+          "rate": 3.5,
+          "count": 1
+        },
+        {
+          "year": "Longer run",
+          "rate": 3.5,
+          "count": 1
+        },
+        {
+          "year": "Longer run",
+          "rate": 3.375,
+          "count": 1
+        },
+        {
+          "year": "Longer run",
+          "rate": 3.25,
+          "count": 1
+        },
+        {
+          "year": "Longer run",
+          "rate": 3.25,
+          "count": 1
+        },
+        {
+          "year": "Longer run",
+          "rate": 3.125,
+          "count": 1
+        },
+        {
+          "year": "Longer run",
+          "rate": 3,
+          "count": 1
+        },
+        {
+          "year": "Longer run",
+          "rate": 3,
+          "count": 1
+        },
+        {
+          "year": "Longer run",
+          "rate": 3,
+          "count": 1
+        },
+        {
+          "year": "Longer run",
+          "rate": 3,
+          "count": 1
+        },
+        {
+          "year": "Longer run",
+          "rate": 3,
+          "count": 1
+        },
+        {
+          "year": "Longer run",
+          "rate": 3,
+          "count": 1
+        },
+        {
+          "year": "Longer run",
+          "rate": 2.875,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "date": "2026-12-09",
+      "label": "Dec Dots",
+      "source": "https://www.federalreserve.gov/monetarypolicy/fomcprojtabl20261209.htm",
+      "years": [
+        "2026",
+        "2027",
+        "2028",
+        "2029",
+        "Longer run"
+      ],
+      "points": [
+        {
+          "year": "2027",
+          "rate": 4.875,
+          "count": 1
+        },
+        {
+          "year": "2027",
+          "rate": 4.875,
+          "count": 1
+        },
+        {
+          "year": "2027",
+          "rate": 4.875,
+          "count": 1
+        },
+        {
+          "year": "2027",
+          "rate": 4.875,
+          "count": 1
+        },
+        {
+          "year": "2027",
+          "rate": 4.875,
+          "count": 1
+        },
+        {
+          "year": "2027",
+          "rate": 4.875,
+          "count": 1
+        },
+        {
+          "year": "2027",
+          "rate": 4.875,
+          "count": 1
+        },
+        {
+          "year": "2027",
+          "rate": 4.875,
+          "count": 1
+        },
+        {
+          "year": "2028",
+          "rate": 4.875,
+          "count": 1
+        },
+        {
+          "year": "2027",
+          "rate": 4.625,
+          "count": 1
+        },
+        {
+          "year": "2027",
+          "rate": 4.625,
+          "count": 1
+        },
+        {
+          "year": "2027",
+          "rate": 4.625,
+          "count": 1
+        },
+        {
+          "year": "2027",
+          "rate": 4.625,
+          "count": 1
+        },
+        {
+          "year": "2027",
+          "rate": 4.625,
+          "count": 1
+        },
+        {
+          "year": "2027",
+          "rate": 4.625,
+          "count": 1
+        },
+        {
+          "year": "2027",
+          "rate": 4.625,
+          "count": 1
+        },
+        {
+          "year": "2027",
+          "rate": 4.625,
+          "count": 1
+        },
+        {
+          "year": "2027",
+          "rate": 4.625,
+          "count": 1
+        },
+        {
+          "year": "2028",
+          "rate": 4.625,
+          "count": 1
+        },
+        {
+          "year": "2028",
+          "rate": 4.625,
+          "count": 1
+        },
+        {
+          "year": "2028",
+          "rate": 4.625,
+          "count": 1
+        },
+        {
+          "year": "2028",
+          "rate": 4.375,
+          "count": 1
+        },
+        {
+          "year": "2028",
+          "rate": 4.375,
+          "count": 1
+        },
+        {
+          "year": "2026",
+          "rate": 4.125,
+          "count": 1
+        },
+        {
+          "year": "2026",
+          "rate": 4.125,
+          "count": 1
+        },
+        {
+          "year": "2026",
+          "rate": 4.125,
+          "count": 1
+        },
+        {
+          "year": "2026",
+          "rate": 4.125,
+          "count": 1
+        },
+        {
+          "year": "2026",
+          "rate": 4.125,
+          "count": 1
+        },
+        {
+          "year": "2026",
+          "rate": 4.125,
+          "count": 1
+        },
+        {
+          "year": "2026",
+          "rate": 4.125,
+          "count": 1
+        },
+        {
+          "year": "2026",
+          "rate": 4.125,
+          "count": 1
+        },
+        {
+          "year": "2026",
+          "rate": 4.125,
+          "count": 1
+        },
+        {
+          "year": "2026",
+          "rate": 4.125,
+          "count": 1
+        },
+        {
+          "year": "2026",
+          "rate": 4.125,
+          "count": 1
+        },
+        {
+          "year": "2026",
+          "rate": 4.125,
+          "count": 1
+        },
+        {
+          "year": "2026",
+          "rate": 4.125,
+          "count": 1
+        },
+        {
+          "year": "2026",
+          "rate": 4.125,
+          "count": 1
+        },
+        {
+          "year": "2026",
+          "rate": 4.125,
+          "count": 1
+        },
+        {
+          "year": "2026",
+          "rate": 4.125,
+          "count": 1
+        },
+        {
+          "year": "2026",
+          "rate": 4.125,
+          "count": 1
+        },
+        {
+          "year": "2026",
+          "rate": 4.125,
+          "count": 1
+        },
+        {
+          "year": "2028",
+          "rate": 4.125,
+          "count": 1
+        },
+        {
+          "year": "2028",
+          "rate": 4.125,
+          "count": 1
+        },
+        {
+          "year": "2028",
+          "rate": 4.125,
+          "count": 1
+        },
+        {
+          "year": "2028",
+          "rate": 4.125,
+          "count": 1
+        },
+        {
+          "year": "2028",
+          "rate": 4.125,
+          "count": 1
+        },
+        {
+          "year": "2029",
+          "rate": 4.125,
+          "count": 1
+        },
+        {
+          "year": "2029",
+          "rate": 4.125,
+          "count": 1
+        },
+        {
+          "year": "Longer run",
+          "rate": 4,
+          "count": 1
+        },
+        {
+          "year": "2028",
+          "rate": 3.875,
+          "count": 1
+        },
+        {
+          "year": "2028",
+          "rate": 3.875,
+          "count": 1
+        },
+        {
+          "year": "2028",
+          "rate": 3.875,
+          "count": 1
+        },
+        {
+          "year": "2028",
+          "rate": 3.875,
+          "count": 1
+        },
+        {
+          "year": "2028",
+          "rate": 3.875,
+          "count": 1
+        },
+        {
+          "year": "2029",
+          "rate": 3.875,
+          "count": 1
+        },
+        {
+          "year": "2029",
+          "rate": 3.875,
+          "count": 1
+        },
+        {
+          "year": "2029",
+          "rate": 3.875,
+          "count": 1
+        },
+        {
+          "year": "2029",
+          "rate": 3.875,
+          "count": 1
+        },
+        {
+          "year": "2029",
+          "rate": 3.875,
+          "count": 1
+        },
+        {
+          "year": "2029",
+          "rate": 3.875,
+          "count": 1
+        },
+        {
+          "year": "Longer run",
+          "rate": 3.875,
+          "count": 1
+        },
+        {
+          "year": "Longer run",
+          "rate": 3.875,
+          "count": 1
+        },
+        {
+          "year": "2027",
+          "rate": 3.625,
+          "count": 1
+        },
+        {
+          "year": "2028",
+          "rate": 3.625,
+          "count": 1
+        },
+        {
+          "year": "2029",
+          "rate": 3.625,
+          "count": 1
+        },
+        {
+          "year": "2029",
+          "rate": 3.625,
+          "count": 1
+        },
+        {
+          "year": "2029",
+          "rate": 3.625,
+          "count": 1
+        },
+        {
+          "year": "2029",
+          "rate": 3.625,
+          "count": 1
+        },
+        {
+          "year": "Longer run",
+          "rate": 3.625,
+          "count": 1
+        },
+        {
+          "year": "Longer run",
+          "rate": 3.625,
+          "count": 1
+        },
+        {
+          "year": "Longer run",
+          "rate": 3.625,
+          "count": 1
+        },
+        {
+          "year": "Longer run",
+          "rate": 3.5,
+          "count": 1
+        },
+        {
+          "year": "Longer run",
+          "rate": 3.5,
+          "count": 1
+        },
+        {
+          "year": "Longer run",
+          "rate": 3.5,
+          "count": 1
+        },
+        {
+          "year": "2029",
+          "rate": 3.375,
+          "count": 1
+        },
+        {
+          "year": "2029",
+          "rate": 3.375,
+          "count": 1
+        },
+        {
+          "year": "2029",
+          "rate": 3.375,
+          "count": 1
+        },
+        {
+          "year": "Longer run",
+          "rate": 3.375,
+          "count": 1
+        },
+        {
+          "year": "Longer run",
+          "rate": 3.375,
+          "count": 1
+        },
+        {
+          "year": "Longer run",
+          "rate": 3.375,
+          "count": 1
+        },
+        {
+          "year": "Longer run",
+          "rate": 3.25,
+          "count": 1
+        },
+        {
+          "year": "Longer run",
+          "rate": 3.25,
+          "count": 1
+        },
+        {
+          "year": "2029",
+          "rate": 3.125,
+          "count": 1
+        },
+        {
+          "year": "2029",
+          "rate": 3.125,
+          "count": 1
+        },
+        {
+          "year": "Longer run",
+          "rate": 3.125,
+          "count": 1
+        },
+        {
+          "year": "Longer run",
+          "rate": 3,
+          "count": 1
+        },
+        {
+          "year": "Longer run",
+          "rate": 3,
+          "count": 1
+        },
+        {
+          "year": "Longer run",
+          "rate": 3,
+          "count": 1
+        }
+      ]
+    }
+  ]
+}
