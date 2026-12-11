@@ -13,7 +13,7 @@
    rows.forEach((d,i)=>{let v=d[key];if(pos?v>=0:v<0)run.push([x(i),y(v)]);else flush()});flush()}
   fill('moves12m','fut-fill-12-positive',true);fill('moves12m','fut-fill-12-negative',false);fill('moves6m','fut-fill-6-positive',true);fill('moves6m','fut-fill-6-negative',false);poly('moves12m','fut-line-12');poly('moves6m','fut-line-6');
   rows.forEach((d,i)=>{let w=Math.max(4,(W-L-R)/(rows.length-1));let hit=el('rect',{x:x(i)-w/2,y:T,width:w,height:H-T-B,fill:'transparent'});hit.onmouseenter=e=>show(e,d);hit.onmousemove=move;hit.onmouseleave=hide;svg.append(hit)});
-  host.replaceChildren(svg);let last=rows.at(-1);document.getElementById('fed-futures-last').textContent='Son veri: '+date(last.date)+' · 6 ay '+val(last.moves6m)+' adım · 12 ay '+val(last.moves12m)+' adım';document.getElementById('fed-futures-updated').textContent='Günlük tarihçe: '+rows.length+' işlem günü';
+  host.replaceChildren(svg);let last=rows.at(-1);document.getElementById('fed-futures-last').textContent='Son veri: '+date(last.date)+' · 6 ay '+val(last.moves6m)+' adım · 12 ay '+val(last.moves12m)+' adım';document.getElementById('fed-futures-updated').textContent='Tarihçe: '+date(rows[0].date)+' – '+date(last.date)+' · '+rows.length+' işlem günü';
  }
  function show(e,d){let t=document.getElementById('fed-futures-tooltip');t.innerHTML='<b>'+date(d.date)+'</b><br><span class="tip6">6 ay:</span> '+val(d.moves6m)+' adım<br><span class="tip12">12 ay:</span> '+val(d.moves12m)+' adım<br>Efektif faiz: '+Number(d.effr).toFixed(2)+'%';t.hidden=false;move(e)}
  function move(e){let t=document.getElementById('fed-futures-tooltip');t.style.left=Math.min(e.clientX+14,innerWidth-220)+'px';t.style.top=Math.min(e.clientY+14,innerHeight-120)+'px'}
