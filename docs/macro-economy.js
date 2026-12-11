@@ -31,7 +31,7 @@
  fetch('data/fed-dot-plot.json?v='+Date.now()).then(r=>{if(!r.ok)throw Error('Fed verisi alınamadı');return r.json()}).then(data=>{
   const host=document.getElementById('dot-panels');host.replaceChildren();
   data.releases.slice(-2).forEach(item=>{const panel=document.createElement('article');panel.className='dot-panel';const h=document.createElement('h3');h.textContent=item.label;panel.append(h,makeChart(item));host.append(panel);});
-  document.getElementById('macro-updated').textContent='Son Fed projeksiyonu: '+data.releases.at(-1).date+' · Kontrol: '+data.checkedAt;
+  document.getElementById('macro-updated').textContent='Son Fed projeksiyonu: '+data.releases.at(-1).date;
   document.getElementById('macro-source').href=data.releases.at(-1).source;
   const count=data.releases.at(-1).points.reduce((s,p)=>s+p.count,0);document.getElementById('dot-count-note').textContent='Son görünümde '+count+' nokta';
  }).catch(err=>{document.getElementById('dot-panels').innerHTML='<div class="dot-empty">Fed projeksiyon verisi şu anda yüklenemedi. Lütfen daha sonra tekrar deneyin.</div>';console.error(err)});
