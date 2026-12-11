@@ -2,7 +2,7 @@
  const svgNS='http://www.w3.org/2000/svg';
  const el=(tag,attrs={})=>{const n=document.createElementNS(svgNS,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);return n};
  const makeChart=(item)=>{
-  const W=720,H=430,L=58,R=48,T=22,B=52,lo=0,hi=6;
+  const W=720,H=620,L=62,R=52,T=28,B=58,lo=0,hi=6;
   const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':item.label+' Fed faiz beklenti dağılımı'});
   const x=i=>L+i*(W-L-R)/5, y=v=>T+(hi-v)*(H-T-B)/(hi-lo);
   for(let v=0;v<=6;v+=.25){
