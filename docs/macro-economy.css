@@ -12,3 +12,28 @@
 .macro-heading h2{font-size:clamp(23px,2vw,32px)}
 .macro-heading p,.macro-meta{font-size:14px}
 @media(max-width:760px){.macro-top{padding-left:15px;padding-right:15px}.macro-main{padding:0 15px 22px}.macro-panel{min-height:0;padding:15px 10px}.dot-panel svg{height:clamp(450px,65vh,620px)}.macro-heading p,.macro-meta{font-size:12px}}
+
+.futures-panel{margin-top:18px}
+.futures-panel .macro-heading{align-items:flex-end}
+.fut-legend{display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin:18px 0 8px;color:#bac8da;font-size:13px}
+.fut-legend>span{display:inline-flex;align-items:center;gap:8px}
+.fut-key{width:24px;height:3px;display:inline-block;border-radius:4px}
+.fut-key-12{background:#628ff5}
+.fut-key-6{background:#d6d8df;border-top:2px dotted #d6d8df;height:0}
+.fed-futures-chart{width:100%;min-height:clamp(480px,70vh,760px);border:1px solid #25364d;border-radius:9px;background:#0b1422;overflow:hidden}
+.fed-futures-chart svg{display:block;width:100%;height:clamp(480px,70vh,760px)}
+.fut-grid{stroke:#738198;stroke-opacity:.32;stroke-width:1}
+.fut-vertical{stroke-opacity:.13}
+.fut-zero{stroke:#c6ced8;stroke-width:1.5}
+.fut-axis-label{fill:#9eacc1;font:13px system-ui,sans-serif}
+.fut-line-12{fill:none;stroke:#628ff5;stroke-width:3}
+.fut-line-6{fill:none;stroke:#d6d8df;stroke-width:2.2;stroke-dasharray:3 4}
+.fut-fill-12-positive{fill:#668ef4;fill-opacity:.55}
+.fut-fill-12-negative{fill:#ef777b;fill-opacity:.72}
+.fut-fill-6-positive{fill:#668ef4;fill-opacity:.15}
+.fut-fill-6-negative{fill:#ef777b;fill-opacity:.22}
+.futures-note{margin-top:14px}
+.fed-futures-tooltip{position:fixed;z-index:20;padding:10px 12px;border:1px solid #42658e;border-radius:7px;background:#0b1422;color:#eef5ff;font-size:13px;line-height:1.65;pointer-events:none;box-shadow:0 8px 24px #0008}
+.fed-futures-tooltip[hidden]{display:none}
+.tip6{color:#e3e5eb;font-weight:700}.tip12{color:#89aaff;font-weight:700}
+@media(max-width:760px){.fed-futures-chart,.fed-futures-chart svg{min-height:460px;height:460px}.fut-axis-label{font-size:12px}.fut-legend{font-size:12px}}
