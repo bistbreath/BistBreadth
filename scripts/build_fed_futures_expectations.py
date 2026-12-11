@@ -28,16 +28,21 @@ def get_session():
     return s
 
 def effr_series():
-    u="https://fred.stlouisfed.org/graph/fredgraph.csv"
-    r=get_session().get(u,params={"id":"DFF","cosd":START.isoformat(),"coed":TODAY.isoformat()},headers=HEADERS,timeout=(15,90)); r.raise_for_status()
-    out={}
-    for row in csv.DictReader(r.text.splitlines()):
+    url="https://markets.newyorkfed.org/api/rates/unsecured/effr/search.json"
+    params={"startDate":START.isoformat(),"endDate":TODAY.isoformat()}
+    response=get_session().get(url,params=params,headers=HEADERS,timeout=(15,45))
+    response.raise_for_status()
+    payload=response.json()
+    rates={}
+    for row in payload.get("refRates",[]):
         try:
-            d=dt.date.fromisoformat(row["observation_date"]); v=float(row["DFF"])
-            if START<=d<=TODAY: out[d]=v
-        except (ValueError,KeyError): pass
-    if len(out)<100: raise RuntimeError("FRED DFF history unavailable")
-    return out
+            day=dt.date.fromisoformat(row["effectiveDate"])
+            value=float(row["percentRate"])
+        except (KeyError,ValueError,TypeError):
+            continue
+        if START<=day<=TODAY: rates[day]=value
+    if len(rates)<100: raise RuntimeError("New York Fed returned too little EFFR history")
+    return rates
 
 def contract_data(ticker):
     a=int(dt.datetime.combine(START,dt.time(),dt.timezone.utc).timestamp())
