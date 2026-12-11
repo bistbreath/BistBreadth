@@ -18,7 +18,15 @@
   <div class="dot-legend"><span><i></i>Her nokta = bir katılımcının tahmini</span><span id="dot-count-note"></span></div>
   <p class="macro-note">Bu noktalar Fed’in taahhüdü veya kesin faiz tahmini değildir; katılımcıların kendi uygun politika değerlendirmeleridir. Değerler en yakın 1/8 yüzde puanına yuvarlanır. Bir SEP güncellendiğinde yeni dağılım sağ panelde, önceki SEP sol panelde gösterilir.</p>
  </section>
+  <section class="macro-panel futures-panel">
+   <div class="macro-heading"><div><div class="eyebrow">GÜNLÜK VADELİ İŞLEM FİYATLAMASI</div><h2>Önümüzdeki 6 ve 12 ayda fiyatlanan Fed faiz adımları</h2><p>6 ve 12 ay vadeli Fed Funds kontratlarının ima ettiği faiz, efektif faizle karşılaştırılır.</p></div><div class="macro-meta"><span id="fed-futures-last">Günlük veri hazırlanıyor…</span></div></div>
+   <div class="fut-legend"><span><i class="fut-key fut-key-12"></i>12 ay</span><span><i class="fut-key fut-key-6"></i>6 ay</span><span id="fed-futures-updated"></span></div>
+   <div id="fed-futures-chart" class="fed-futures-chart">Günlük vadeli işlem serisi hazırlanıyor…</div>
+   <div id="fed-futures-tooltip" class="fed-futures-tooltip" hidden></div>
+   <p class="macro-note futures-note">Hesaplama: (vadeli kontratlardan türetilen ileri tarihli efektif faiz − güncel efektif faiz) ÷ 0,25. Pozitif değer artış, negatif değer indirim yönlü fiyatlamadır. Kontrat ayları arasında geçişi yumuşatmak için doğrusal ağırlıklandırma uygulanır. Kaynaklar: Yahoo Finance (CBOT ZQ aylık kontratları) ve FRED (DFF). Piyasa fiyatlamasıdır; olasılık hesabı, Fed tahmini veya kesin sonuç değildir. FRED efektif faiz serisi yayın gecikmesi nedeniyle son vadeli işlem gününden geride kalabilir.</p>
+  </section>
 </main>
 <footer><span>Araştırma amaçlıdır; yatırım tavsiyesi değildir.</span><span>Kaynak: Federal Reserve • Summary of Economic Projections</span></footer>
 <script src="macro-economy.js?v=20261211-wide-1"></script>
+<script src="fed-futures.js?v=20261211-free-zq-1"></script>
 </body></html>
