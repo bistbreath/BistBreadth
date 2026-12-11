@@ -3,6 +3,8 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 from urllib.parse import quote
 import requests
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
 
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/"docs/data/fed-futures-expectations.json"
@@ -18,9 +20,16 @@ def plus_months(d,n):
     return dt.date(y,mm,min(d.day,(nxt-dt.timedelta(days=1)).day))
 
 def sym(y,m): return f"ZQ{CODES[m]}{y%100:02d}.CBT"
+def get_session():
+    s=requests.Session()
+    retry=Retry(total=5,connect=5,read=5,backoff_factor=1,status_forcelist=[429,500,502,503,504],allowed_methods=["GET"])
+    adapter=HTTPAdapter(max_retries=retry,pool_connections=8,pool_maxsize=8)
+    s.mount("https://",adapter)
+    return s
+
 def effr_series():
-    u="https://fred.stlouisfed.org/graph/fredgraph.csv?id=DFF"
-    r=requests.get(u,headers=HEADERS,timeout=30); r.raise_for_status()
+    u="https://fred.stlouisfed.org/graph/fredgraph.csv"
+    r=get_session().get(u,params={"id":"DFF","cosd":START.isoformat(),"coed":TODAY.isoformat()},headers=HEADERS,timeout=(15,90)); r.raise_for_status()
     out={}
     for row in csv.DictReader(r.text.splitlines()):
         try:
@@ -34,7 +43,7 @@ def contract_data(ticker):
     a=int(dt.datetime.combine(START,dt.time(),dt.timezone.utc).timestamp())
     b=int(dt.datetime.combine(TODAY+dt.timedelta(days=1),dt.time(),dt.timezone.utc).timestamp())
     url="https://query1.finance.yahoo.com/v8/finance/chart/"+quote(ticker,safe=".")
-    r=requests.get(url,params={"period1":a,"period2":b,"interval":"1d","events":"history"},headers=HEADERS,timeout=30)
+    r=get_session().get(url,params={"period1":a,"period2":b,"interval":"1d","events":"history"},headers=HEADERS,timeout=(15,90))
     r.raise_for_status(); result=r.json().get("chart",{}).get("result")
     if not result:return ticker,{}
     item=result[0]; closes=(item.get("indicators",{}).get("quote") or [{}])[0].get("close") or []
