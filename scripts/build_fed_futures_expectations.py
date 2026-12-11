@@ -93,5 +93,5 @@ def main():
             rows.append({"date":d.isoformat(),"effr":round(e,4),"moves6m":round((a-e)/.25,3),"moves12m":round((b-e)/.25,3)})
     if len(rows)<80: raise RuntimeError(f"Only {len(rows)} rows; futures download failed: {errors[:3]}")
     OUT.parent.mkdir(parents=True,exist_ok=True)
-    OUT.write_text(json.dumps({"updatedAt":dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"),"rows":rows},separators=(",",":"))+"\n",encoding="utf-8")
+    OUT.write_text(json.dumps({"updatedAt":rows[-1]["date"],"rows":rows},separators=(",",":"))+"\n",encoding="utf-8")
 if __name__=="__main__": main()
