@@ -6,7 +6,7 @@ import requests
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "docs" / "data" / "fed-dot-plot.json"
-HEADERS = {"User-Agent": "BISTMarketBreadth/1.0 (Fed SEP chart; contact: site maintainer)"}
+HEADERS = {"User-Agent": "BISTMarketBreadth/1.0 (Fed SEP chart)"}
 YEARS = sorted({datetime.date.today().year, datetime.date.today().year - 1})
 
 def get_soup(url):
@@ -24,7 +24,7 @@ def find_releases():
             if "release economic projections" not in title.lower():
                 continue
             href = a["href"]
-            match = re.search(r"(20\\d{6})", href) or re.search(r"(20\\d{6})", title)
+            match = re.search(r"(20\d{6})", href) or re.search(r"(20\d{6})", title)
             if not match:
                 continue
             date = match.group(1)
@@ -41,11 +41,10 @@ def parse_projection(release):
     if not table:
         raise RuntimeError(f"Dot-plot table not found: {release['source']}")
     rows = table.find_all("tr")
-    years = [cell.get_text(" ", strip=True) for cell in rows[0].find_all(["th", "td"])][1:]
-    years = [re.sub(r"\\s+", " ", year).strip() for year in years]
+    years = [re.sub(r"\s+", " ", cell.get_text(" ", strip=True)).strip() for cell in rows[0].find_all(["th", "td"])][1:]
     points = []
     for row in rows[1:]:
-        cells = [cell.get_text(" ", strip=True).replace("\\xa0", "").strip() for cell in row.find_all(["th", "td"])]
+        cells = [cell.get_text(" ", strip=True).replace("\xa0", "").strip() for cell in row.find_all(["th", "td"])]
         if len(cells) < 2:
             continue
         try:
@@ -69,7 +68,7 @@ def main():
     parsed = [parse_projection(item) for item in releases[-2:]]
     payload = {"checkedAt": datetime.datetime.now(datetime.timezone.utc).date().isoformat(), "releases": parsed}
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    OUT.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 if __name__ == "__main__":
     main()
