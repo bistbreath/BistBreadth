@@ -8,7 +8,8 @@ Yahoo Finance data, so daily quote coverage is reported per candle.
 """
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 from collections import Counter
 from io import StringIO
 import json
@@ -614,6 +615,26 @@ def main() -> None:
         history[code] = add_broad_universe_ipo_dates(history[code], prices)
     rs_ratings = build_rs_ratings(prices, current["XUTUM"], sectors, fetched_at)
     market_breadth = build_market_breadth(prices, current["XUTUM"], prices.get("XU100"))
+    # Do not publish a new update stamp when Yahoo's latest usable session is stale.
+    # During the session, the previous completed weekday is expected; after the
+    # 18:15 TRT refresh, today's completed session is expected.
+    now_tr = datetime.now(ZoneInfo("Europe/Istanbul"))
+    expected_session = now_tr.date()
+    before_final_close_refresh = now_tr.hour < 18 or (now_tr.hour == 18 and now_tr.minute < 15)
+    if now_tr.weekday() < 5 and before_final_close_refresh:
+        expected_session -= timedelta(days=1)
+    while expected_session.weekday() >= 5:
+        expected_session -= timedelta(days=1)
+    latest_market_date = pd.to_datetime(market_breadth.get("as_of"), errors="coerce")
+    if pd.isna(latest_market_date):
+        raise RuntimeError("Yahoo Finance returned no usable market date; refusing to publish chart data")
+    latest_market_date = latest_market_date.date()
+    print(f"Yahoo latest market date: {latest_market_date}; expected weekday session: {expected_session}")
+    if latest_market_date < expected_session:
+        raise RuntimeError(
+            f"Yahoo Finance data is stale (latest {latest_market_date}, expected at least "
+            f"{expected_session}); refusing to publish a misleading update timestamp"
+        )
     payload = {
         "updated_at": fetched_at,
         "price_source": "Yahoo Finance (yfinance), auto-adjusted daily OHLC",
