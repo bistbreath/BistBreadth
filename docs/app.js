@@ -32,6 +32,15 @@ function setStatus(message, healthy = true) {
   status.style.color = healthy ? '#42c7a5' : '#e9bd66';
 }
 
+function showLatestPriceDate() {
+  const dates = [
+    data?.market_breadth?.as_of,
+    ...Object.values(data?.indexes || {}).map(index => index.candles?.at(-1)?.time),
+  ].filter(Boolean).sort();
+  const latestDate = dates[0];
+  setStatus(latestDate ? `Son fiyat tarihi ${latestDate.split('-').reverse().join('.')}` : 'Fiyat tarihi bulunamadı', Boolean(latestDate));
+}
+
 function ensureChart() {
   if (chart) return;
   const { width, height } = el.getBoundingClientRect();
@@ -362,8 +371,7 @@ async function refreshIndexData() {
     [...picker.options].forEach(option => { option.disabled = !available.includes(option.value); });
     if (!available.includes(picker.value)) picker.value = available[0];
     renderIndex(picker.value);
-    const updated = new Date(data.updated_at);
-    setStatus(`Veri güncellendi ${new Intl.DateTimeFormat('tr-TR', { dateStyle: 'short', timeStyle: 'short' }).format(updated)}`);
+    showLatestPriceDate();
   } catch (_) {
     // Keep showing the last published data and retry on the next poll.
   } finally {
@@ -390,8 +398,7 @@ fetch('./data/indices.json', { cache: 'no-store' })
     [...picker.options].forEach(option => { option.disabled = !available.includes(option.value); });
     if (!available.includes(picker.value)) picker.value = available[0];
     renderIndex(picker.value);
-    const updated = new Date(data.updated_at);
-    setStatus(`Veri güncellendi ${new Intl.DateTimeFormat('tr-TR', { dateStyle: 'short', timeStyle: 'short' }).format(updated)}`);
+    showLatestPriceDate();
   })
   .catch(error => {
     document.getElementById('empty-title').textContent = 'Piyasa verisi yüklenemedi.';
