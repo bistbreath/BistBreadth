@@ -42,12 +42,19 @@ VIOP_RATING_TICKERS = {
 PERIOD = "5y"  # Re-scan recent closes on every scheduled or manual refresh.
 SECTOR_INDEXES = [
     ("XBANK", "Bankacılık"), ("XSGRT", "Sigorta"), ("XGMYO", "Gayrimenkul Yatırım Ortaklığı"),
-    ("XHOLD", "Holding ve Yatırım"), ("XBLSM", "Bilişim"), ("XGIDA", "Gıda ve İçecek"),
-    ("XULAS", "Ulaştırma"), ("XTRZM", "Turizm"), ("XELKT", "Elektrik"),
-    ("XMADN", "Madencilik"), ("XKMYA", "Kimya, Petrol ve Plastik"),
+    ("XHOLD", "Holding ve Yatırım"), ("XBLSM", "Bilişim"), ("XUTEK", "Teknoloji"),
+    ("XGIDA", "Gıda ve İçecek"), ("XULAS", "Ulaştırma"), ("XTRZM", "Turizm"),
+    ("XELKT", "Elektrik"), ("XMADN", "Madencilik"), ("XKMYA", "Kimya, Petrol ve Plastik"),
     ("XTEKS", "Tekstil ve Deri"), ("XILTM", "İletişim"),
     ("XUSIN", "Sınai"), ("XUHIZ", "Hizmetler"), ("XUMAL", "Mali"),
 ]
+# More specific classifications based on issuer activity descriptions (KAP/company sources).
+# The official BIST component file only gives broad index memberships such as XUSIN.
+COMPANY_SUBSECTORS = {
+    "TOASO": "Otomotiv",
+    "FROTO": "Otomotiv",
+    "ASELS": "Savunma Sanayi",
+}
 INDEXES = {
     "XU100": {"name": "BIST 100 Eşit Ağırlık", "short_name": "BIST 100", "color": "#75adf5", "minimum": 50},
     "XU030": {"name": "BIST 30 Eşit Ağırlık", "short_name": "BIST 30", "color": "#42c7a5", "minimum": 20},
@@ -82,6 +89,9 @@ def load_current_members() -> tuple[dict[str, set[str]], str, dict[str, str]]:
     for index_code, label in SECTOR_INDEXES:
         for ticker in frame.loc[frame.index_code == index_code, "ticker"]:
             sectors.setdefault(ticker, label)
+    for ticker, label in COMPANY_SUBSECTORS.items():
+        if ticker in current["XUTUM"]:
+            sectors[ticker] = label
     return current, datetime.now(timezone.utc).isoformat(), sectors
 
 
