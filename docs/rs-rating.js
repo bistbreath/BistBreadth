@@ -68,7 +68,7 @@
        if(!isOpen)return parent;
        const members=sortRows(stockRows.filter(row=>row.sector===sector.sector));
        const memberRanks=rankMap(members);
-       const children=members.map(row=>'<tr class="rs-sector-stock-row"><td class="rs-rank">'+(memberRanks.get(row.ticker)??"—")+'</td><td class="rs-sector-stock">'+escapeHtml(row.ticker)+'</td>'+ratingCells(row)+'</tr>').join("");
+       const children=members.map(row=>'<tr class="rs-sector-stock-row"><td class="rs-rank">'+(memberRanks.get(row.ticker)??"—")+'</td><td class="rs-sector-stock">'+escapeHtml(row.ticker)+'</td><td class="rs-subsector">'+escapeHtml(row.subsector||"—")+'</td>'+ratingCells(row)+'</tr>').join("");
        return parent+children;
      }).join("");
      rowsNode.querySelectorAll("[data-sector-name]").forEach(button=>button.addEventListener("click",()=>{
