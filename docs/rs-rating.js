@@ -13,13 +13,35 @@
  const val=(row,key)=>row.ratings?.[key]==null?"—":numberFormat.format(row.ratings[key]);
  const tone=(row,key)=>row.ratings?.[key]==null?"":row.ratings[key]>=70?"strong":row.ratings[key]<30?"weak":"";
  const escapeHtml=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+ function textCompare(a,b){
+   return String(a??"").localeCompare(String(b??""),"tr",{numeric:true,sensitivity:"base"});
+ }
  function sortRows(rows){
    return [...rows].sort((a,b)=>{
+     if(sortKey==="ticker"||sortKey==="sector"){
+       const av=sortKey==="ticker"?(a.ticker||a.sector):(a.sector||a.ticker);
+       const bv=sortKey==="ticker"?(b.ticker||b.sector):(b.sector||b.ticker);
+       const comparison=textCompare(av,bv);
+       if(comparison)return sortDirection==="asc"?comparison:-comparison;
+       return textCompare(a.ticker||a.sector,b.ticker||b.sector);
+     }
      const av=a.ratings?.[sortKey],bv=b.ratings?.[sortKey];
-     if(av==null&&bv==null)return (a.ticker||a.sector).localeCompare(b.ticker||b.sector);
+     if(av==null&&bv==null)return textCompare(a.ticker||a.sector,b.ticker||b.sector);
      if(av==null)return 1;if(bv==null)return -1;
-     return (sortDirection==="asc"?av-bv:bv-av)||(a.ticker||a.sector).localeCompare(b.ticker||b.sector);
+     return (sortDirection==="asc"?av-bv:bv-av)||textCompare(a.ticker||a.sector,b.ticker||b.sector);
    });
+ }
+ function rankMap(rows){
+   return new Map([...rows]
+     .filter(row=>row.ratings?.[period]!=null)
+     .sort((a,b)=>(b.ratings[period]-a.ratings[period])||textCompare(a.ticker||a.sector,b.ticker||b.sector))
+     .map((row,index)=>[row.ticker||row.sector,index+1]));
+ }
+ function textSortHeader(label,key){
+   const active=sortKey===key;
+   const arrow=active?(sortDirection==="asc"?" ▲":" ▼"):"";
+   const order=active?(sortDirection==="asc"?"ascending":"descending"):"none";
+   return '<th aria-sort="'+order+'"><button type="button" class="rs-sort-button" data-sort-key="'+key+'" aria-label="'+label+' sütununa göre alfabetik sırala">'+label+arrow+'</button></th>';
  }
  function ratingHeaders(){
    return ["1m","3m","6m"].map((key,index)=>{
@@ -35,16 +57,18 @@
  function render(){
    const source=view==="sectors"?sectorRows:view==="viop"?viopRows:stockRows;
    const sorted=sortRows(source);
+   const ranks=rankMap(source);
    if(view==="sectors"){
      titleNode.textContent="BIST sektörleri • XU100 karşılaştırması";
      methodNode.textContent="Sektör puanı, o sektördeki güncel XUTUM hisselerinin eşit ağırlıklı XU100’e göre ortalama performansının sektörler arasındaki yüzdelik sırasıdır. Hisse listesini görmek için sektöre basın.";
-     tableHead.innerHTML='<tr><th>Rank</th><th>Sektör / Hisse</th>'+ratingHeaders()+'</tr>';
+     tableHead.innerHTML='<tr><th>Rank</th>'+textSortHeader("Sektör / Hisse","sector")+ratingHeaders()+'</tr>';
      rowsNode.innerHTML=sorted.map((sector,index)=>{
        const isOpen=expandedSector===sector.sector;
-       const parent='<tr class="rs-sector-parent"><td class="rs-rank">'+(sector.ratings?.[sortKey]==null?"—":index+1)+'</td><td class="rs-sector-name"><button type="button" class="rs-sector-link" data-sector-name="'+escapeHtml(sector.sector)+'" aria-expanded="'+isOpen+'" aria-label="'+escapeHtml(sector.sector)+(isOpen?" hisselerini kapat":" sektöründeki hisseleri göster")+'"><span class="rs-sector-caret" aria-hidden="true">'+(isOpen?"−":"+")+'</span>'+escapeHtml(sector.sector)+'</button></td>'+ratingCells(sector)+'</tr>';
+       const parent='<tr class="rs-sector-parent"><td class="rs-rank">'+(ranks.get(sector.sector)??"—")+'</td><td class="rs-sector-name"><button type="button" class="rs-sector-link" data-sector-name="'+escapeHtml(sector.sector)+'" aria-expanded="'+isOpen+'" aria-label="'+escapeHtml(sector.sector)+(isOpen?" hisselerini kapat":" sektöründeki hisseleri göster")+'"><span class="rs-sector-caret" aria-hidden="true">'+(isOpen?"−":"+")+'</span>'+escapeHtml(sector.sector)+'</button></td>'+ratingCells(sector)+'</tr>';
        if(!isOpen)return parent;
        const members=sortRows(stockRows.filter(row=>row.sector===sector.sector));
-       const children=members.map((row,childIndex)=>'<tr class="rs-sector-stock-row"><td class="rs-rank">'+(row.ratings?.[sortKey]==null?"—":childIndex+1)+'</td><td class="rs-sector-stock">'+escapeHtml(row.ticker)+'</td>'+ratingCells(row)+'</tr>').join("");
+       const memberRanks=rankMap(members);
+       const children=members.map(row=>'<tr class="rs-sector-stock-row"><td class="rs-rank">'+(memberRanks.get(row.ticker)??"—")+'</td><td class="rs-sector-stock">'+escapeHtml(row.ticker)+'</td>'+ratingCells(row)+'</tr>').join("");
        return parent+children;
      }).join("");
      rowsNode.querySelectorAll("[data-sector-name]").forEach(button=>button.addEventListener("click",()=>{
@@ -55,13 +79,13 @@
    }else if(view==="viop"){
      titleNode.textContent="VİOP varlıkları • XU100 karşılaştırması";
      methodNode.textContent="VİOP pay vadeli dayanakları ve TRALT/TRMET kıymetli maden sertifikaları gösterilir. RS puanı, ilgili dönemde varlığın XU100’e göre performansının tüm güncel XUTUM içindeki yüzdelik sırasıdır.";
-     tableHead.innerHTML='<tr><th>Rank</th><th>Hisse Kodu</th><th>Sektör</th>'+ratingHeaders()+'</tr>';
-     rowsNode.innerHTML=sorted.map((row,index)=>'<tr><td class="rs-rank">'+(row.ratings?.[sortKey]==null?"—":index+1)+'</td><td class="rs-ticker">'+escapeHtml(row.ticker)+'</td><td class="rs-sector">'+escapeHtml(row.sector||"—")+'</td>'+ratingCells(row)+'</tr>').join("");
+     tableHead.innerHTML='<tr><th>Rank</th>'+textSortHeader("Hisse Kodu","ticker")+textSortHeader("Sektör","sector")+ratingHeaders()+'</tr>';
+     rowsNode.innerHTML=sorted.map((row,index)=>'<tr><td class="rs-rank">'+(ranks.get(row.ticker)??"—")+'</td><td class="rs-ticker">'+escapeHtml(row.ticker)+'</td><td class="rs-sector">'+escapeHtml(row.sector||"—")+'</td>'+ratingCells(row)+'</tr>').join("");
    }else{
      titleNode.textContent="BIST hisseleri • XU100 karşılaştırması";
      methodNode.textContent="RS Rating, ilgili dönemde hissenin XU100’e göre performansının mevcut XUTUM hisseleri içindeki yüzdelik sırasıdır. 100 en güçlü, 0 en zayıf göreli performansı gösterir. Sıralama seçilen döneme göre yapılır.";
-     tableHead.innerHTML='<tr><th>Rank</th><th>Hisse Kodu</th><th>Sektör</th>'+ratingHeaders()+'</tr>';
-     rowsNode.innerHTML=sorted.map((row,index)=>'<tr><td class="rs-rank">'+(row.ratings?.[sortKey]==null?"—":index+1)+'</td><td class="rs-ticker">'+escapeHtml(row.ticker)+'</td><td class="rs-sector">'+escapeHtml(row.sector||"—")+'</td>'+ratingCells(row)+'</tr>').join("");
+     tableHead.innerHTML='<tr><th>Rank</th>'+textSortHeader("Hisse Kodu","ticker")+textSortHeader("Sektör","sector")+ratingHeaders()+'</tr>';
+     rowsNode.innerHTML=sorted.map((row,index)=>'<tr><td class="rs-rank">'+(ranks.get(row.ticker)??"—")+'</td><td class="rs-ticker">'+escapeHtml(row.ticker)+'</td><td class="rs-sector">'+escapeHtml(row.sector||"—")+'</td>'+ratingCells(row)+'</tr>').join("");
    }
    buttons.forEach(button=>button.classList.toggle("active",button.dataset.period===period));
    viewButtons.forEach(button=>button.classList.toggle("active",button.dataset.view===view));
@@ -83,7 +107,7 @@
    if(!button)return;
    const key=button.dataset.sortKey;
    if(sortKey===key)sortDirection=sortDirection==="desc"?"asc":"desc";
-   else{sortKey=key;sortDirection="desc"}
+   else{sortKey=key;sortDirection=(key==="ticker"||key==="sector")?"asc":"desc"}
    render();
  });
  viewButtons.forEach(button=>button.addEventListener("click",()=>{
