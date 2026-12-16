@@ -18,9 +18,9 @@
  }
  function sortRows(rows){
    return [...rows].sort((a,b)=>{
-     if(sortKey==="ticker"||sortKey==="sector"){
-       const av=sortKey==="ticker"?(a.ticker||a.sector):(a.sector||a.ticker);
-       const bv=sortKey==="ticker"?(b.ticker||b.sector):(b.sector||b.ticker);
+     if(sortKey==="ticker"||sortKey==="sector"||sortKey==="subsector"){
+       const av=sortKey==="ticker"?(a.ticker||a.sector):sortKey==="subsector"?(a.subsector||""):(a.sector||a.ticker);
+       const bv=sortKey==="ticker"?(b.ticker||b.sector):sortKey==="subsector"?(b.subsector||""):(b.sector||b.ticker);
        const comparison=textCompare(av,bv);
        if(comparison)return sortDirection==="asc"?comparison:-comparison;
        return textCompare(a.ticker||a.sector,b.ticker||b.sector);
