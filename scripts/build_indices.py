@@ -55,6 +55,10 @@ COMPANY_SUBSECTORS = {
     "FROTO": "Otomotiv",
     "ASELS": "Savunma Sanayi",
 }
+# Issuer-specific parent sector when the BIST component file has no suitable label.
+COMPANY_SECTORS = {
+    "ASELS": "Teknoloji",
+}
 INDEXES = {
     "XU100": {"name": "BIST 100 Eşit Ağırlık", "short_name": "BIST 100", "color": "#75adf5", "minimum": 50},
     "XU030": {"name": "BIST 30 Eşit Ağırlık", "short_name": "BIST 30", "color": "#42c7a5", "minimum": 20},
@@ -89,7 +93,7 @@ def load_current_members() -> tuple[dict[str, set[str]], str, dict[str, str]]:
     for index_code, label in SECTOR_INDEXES:
         for ticker in frame.loc[frame.index_code == index_code, "ticker"]:
             sectors.setdefault(ticker, label)
-    for ticker, label in COMPANY_SUBSECTORS.items():
+    for ticker, label in COMPANY_SECTORS.items():
         if ticker in current["XUTUM"]:
             sectors[ticker] = label
     return current, datetime.now(timezone.utc).isoformat(), sectors
@@ -411,7 +415,7 @@ def build_rs_ratings(
             sector_ratings[sector].setdefault(period, None)
 
     rows = [
-        {"ticker": ticker, "sector": sectors.get(ticker, "—"), "ratings": ratings[ticker]}
+        {"ticker": ticker, "sector": sectors.get(ticker, "—"), "subsector": COMPANY_SUBSECTORS.get(ticker, "—"), "ratings": ratings[ticker]}
         for ticker in sorted(universe)
     ]
     sector_rows = [
@@ -640,10 +644,11 @@ def main() -> None:
         raise RuntimeError("Yahoo Finance returned no usable market date; refusing to publish chart data")
     latest_market_date = latest_market_date.date()
     print(f"Yahoo latest market date: {latest_market_date}; expected weekday session: {expected_session}")
-    if latest_market_date < expected_session:
-        raise RuntimeError(
+    prices_fresh = latest_market_date >= expected_session
+    if not prices_fresh:
+        print(
             f"Yahoo Finance data is stale (latest {latest_market_date}, expected at least "
-            f"{expected_session}); refusing to publish a misleading update timestamp"
+            f"{expected_session}); retaining published price charts while allowing metadata updates"
         )
     payload = {
         "updated_at": fetched_at,
@@ -678,8 +683,8 @@ def main() -> None:
         )
 
     # Keep published index/RS files when Yahoo returns an older benchmark close.
-    write_indexes = True
-    if OUTPUT.exists():
+    write_indexes = prices_fresh
+    if OUTPUT.exists() and write_indexes:
         published = json.loads(OUTPUT.read_text(encoding="utf-8"))
         for code in INDEXES:
             published_candles = published.get("indexes", {}).get(code, {}).get("candles", [])
@@ -713,8 +718,13 @@ def main() -> None:
                 f"Keeping published stock RS ratings as of {published_rs['as_of']}; "
                 f"sector ratings use provider data as of {sector_as_of}"
             )
-            rs_ratings["rows"] = published_rs.get("rows", [])
-            rs_ratings["viop_rows"] = published_rs.get("viop_rows", [])
+            latest_rows = published_rs.get("rows", [])
+            for row in latest_rows:
+                ticker = row.get("ticker", "")
+                row["sector"] = sectors.get(ticker, "—")
+                row["subsector"] = COMPANY_SUBSECTORS.get(ticker, "—")
+            rs_ratings["rows"] = latest_rows
+            rs_ratings["viop_rows"] = [row for row in latest_rows if row.get("ticker") in VIOP_RATING_TICKERS]
             rs_ratings["as_of"] = published_rs["as_of"]
             rs_ratings["sector_as_of"] = sector_as_of
         else:
