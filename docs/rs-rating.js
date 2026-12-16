@@ -64,7 +64,7 @@
      tableHead.innerHTML='<tr><th>Rank</th>'+textSortHeader("Sektör / Hisse","sector")+textSortHeader("Alt Sektör","subsector")+ratingHeaders()+'</tr>';
      rowsNode.innerHTML=sorted.map((sector,index)=>{
        const isOpen=expandedSector===sector.sector;
-       const parent='<tr class="rs-sector-parent"><td class="rs-rank">'+(ranks.get(sector.sector)??"—")+'</td><td class="rs-sector-name"><button type="button" class="rs-sector-link" data-sector-name="'+escapeHtml(sector.sector)+'" aria-expanded="'+isOpen+'" aria-label="'+escapeHtml(sector.sector)+(isOpen?" hisselerini kapat":" sektöründeki hisseleri göster")+'"><span class="rs-sector-caret" aria-hidden="true">'+(isOpen?"−":"+")+'</span>'+escapeHtml(sector.sector)+'</button></td>'+ratingCells(sector)+'</tr>';
+       const parent='<tr class="rs-sector-parent"><td class="rs-rank">'+(ranks.get(sector.sector)??"—")+'</td><td class="rs-sector-name"><button type="button" class="rs-sector-link" data-sector-name="'+escapeHtml(sector.sector)+'" aria-expanded="'+isOpen+'" aria-label="'+escapeHtml(sector.sector)+(isOpen?" hisselerini kapat":" sektöründeki hisseleri göster")+'"><span class="rs-sector-caret" aria-hidden="true">'+(isOpen?"−":"+")+'</span>'+escapeHtml(sector.sector)+'</button></td><td class="rs-subsector">—</td>'+ratingCells(sector)+'</tr>';
        if(!isOpen)return parent;
        const members=sortRows(stockRows.filter(row=>row.sector===sector.sector));
        const memberRanks=rankMap(members);
@@ -80,7 +80,7 @@
      titleNode.textContent="VİOP varlıkları • XU100 karşılaştırması";
      methodNode.textContent="VİOP pay vadeli dayanakları ve TRALT/TRMET kıymetli maden sertifikaları gösterilir. RS puanı, ilgili dönemde varlığın XU100’e göre performansının tüm güncel XUTUM içindeki yüzdelik sırasıdır.";
      tableHead.innerHTML='<tr><th>Rank</th>'+textSortHeader("Hisse Kodu","ticker")+textSortHeader("Sektör","sector")+textSortHeader("Alt Sektör","subsector")+ratingHeaders()+'</tr>';
-     rowsNode.innerHTML=sorted.map((row,index)=>'<tr><td class="rs-rank">'+(ranks.get(row.ticker)??"—")+'</td><td class="rs-ticker">'+escapeHtml(row.ticker)+'</td><td class="rs-sector">'+escapeHtml(row.sector||"—")+'</td>'+ratingCells(row)+'</tr>').join("");
+     rowsNode.innerHTML=sorted.map((row,index)=>'<tr><td class="rs-rank">'+(ranks.get(row.ticker)??"—")+'</td><td class="rs-ticker">'+escapeHtml(row.ticker)+'</td><td class="rs-sector">'+escapeHtml(row.sector||"—")+'</td><td class="rs-subsector">'+escapeHtml(row.subsector||"—")+'</td>'+ratingCells(row)+'</tr>').join("");
    }else{
      titleNode.textContent="BIST hisseleri • XU100 karşılaştırması";
      methodNode.textContent="RS Rating, ilgili dönemde hissenin XU100’e göre performansının mevcut XUTUM hisseleri içindeki yüzdelik sırasıdır. 100 en güçlü, 0 en zayıf göreli performansı gösterir. Sıralama seçilen döneme göre yapılır.";
