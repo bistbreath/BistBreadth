@@ -84,8 +84,8 @@
    }else{
      titleNode.textContent="BIST hisseleri • XU100 karşılaştırması";
      methodNode.textContent="RS Rating, ilgili dönemde hissenin XU100’e göre performansının mevcut XUTUM hisseleri içindeki yüzdelik sırasıdır. 100 en güçlü, 0 en zayıf göreli performansı gösterir. Sıralama seçilen döneme göre yapılır.";
-     tableHead.innerHTML='<tr><th>Rank</th>'+textSortHeader("Hisse Kodu","ticker")+textSortHeader("Sektör","sector")+ratingHeaders()+'</tr>';
-     rowsNode.innerHTML=sorted.map((row,index)=>'<tr><td class="rs-rank">'+(ranks.get(row.ticker)??"—")+'</td><td class="rs-ticker">'+escapeHtml(row.ticker)+'</td><td class="rs-sector">'+escapeHtml(row.sector||"—")+'</td>'+ratingCells(row)+'</tr>').join("");
+     tableHead.innerHTML='<tr><th>Rank</th>'+textSortHeader("Hisse Kodu","ticker")+textSortHeader("Sektör","sector")+textSortHeader("Alt Sektör","subsector")+ratingHeaders()+'</tr>';
+     rowsNode.innerHTML=sorted.map((row,index)=>'<tr><td class="rs-rank">'+(ranks.get(row.ticker)??"—")+'</td><td class="rs-ticker">'+escapeHtml(row.ticker)+'</td><td class="rs-sector">'+escapeHtml(row.sector||"—")+'</td><td class="rs-subsector">'+escapeHtml(row.subsector||"—")+'</td>'+ratingCells(row)+'</tr>').join("");
    }
    buttons.forEach(button=>button.classList.toggle("active",button.dataset.period===period));
    viewButtons.forEach(button=>button.classList.toggle("active",button.dataset.view===view));
