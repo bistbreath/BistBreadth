@@ -551,6 +551,7 @@ function renderFinancials() {
     drawFinancialChart('Beklenen zarar karşılıkları','Çeyreklik • giderler eksi işaretle gösterilir',rows,[bar('bankProvisions','Beklenen zarar karşılıkları','#d77b79')],'₺ milyon'),
     drawFinancialChart('Net faaliyet kârı ve net kâr','Çeyreklik',rows,[bar('bankOperatingProfit','Net faaliyet kârı','#75b7b2'),bar('netProfit','Net kâr','#8e79ad')],'₺ milyon'),
     drawFinancialChart('Krediler ve mevduat','Dönem sonu bilanço bakiyeleri',rows,[bar('bankLoans','Krediler (net)','#4f91df'),bar('bankDeposits','Mevduat','#ef8c2f')],'₺ milyon'),
+    drawFinancialChart('Aktif toplamı','Banka bilançosundaki toplam varlıklar',rows,[bar('bankAssets','Aktif toplamı','#75b7b2')],'₺ milyon'),
     drawFinancialChart('Özkaynak / aktif toplamı','Bilanço dönemi sonundaki sermaye oranı',rows,[{key:'bankCapitalRatio',label:'Özkaynak / aktif',color:'#75b7b2',type:'line'}],'%',{percent:true,showPointValues:true}),
     drawFinancialChart('Net kâra göre özkaynak kârlılığı (TTM)','Son 4 çeyrek net kâr / dönem başı ve dönem sonu ortalama özkaynak',rows,[{key:'netProfitRoe',label:'Net kâr / ortalama özkaynak',color:'#8e79ad',type:'line'}],'%',{percent:true,showPointValues:true}),
   ] : null;
