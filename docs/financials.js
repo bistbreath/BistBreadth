@@ -31,6 +31,17 @@ function buildFinancialRows(company) {
     const netCash = totalCash == null || shortDebt == null ? null : totalCash - shortDebt;
     const netDebt = totalCash == null || shortDebt == null || longDebt == null
       ? null : shortDebt + longDebt - totalCash;
+    const bankInterestIncome=millions(row.bankInterestIncome);
+    const bankInterestExpense=millions(row.bankInterestExpense);
+    const bankNetInterestIncome=millions(row.bankNetInterestIncome);
+    const bankNetFeeIncome=millions(row.bankNetFeeIncome);
+    const bankTradingNet=millions(row.bankTradingNet);
+    const bankProvisions=millions(row.bankProvisions);
+    const bankOperatingProfit=millions(row.bankOperatingProfit);
+    const bankLoans=millions(row.bankLoans);
+    const bankDeposits=millions(row.bankDeposits);
+    const bankAssets=millions(row.bankAssets);
+    const bankCapitalRatio=equity!=null&&bankAssets>0?equity/bankAssets*100:null;
 
     let ebitdaTtm = null;
     let salesTtm = null;
@@ -79,6 +90,7 @@ function buildFinancialRows(company) {
     return {
       ...row, label: quarterLabel(row.period), sales, grossProfit: gross,
       netOperatingProfit: netOperating, netProfit, equity, cash, investments,
+      bankInterestIncome,bankInterestExpense,bankNetInterestIncome,bankNetFeeIncome,bankTradingNet,bankProvisions,bankOperatingProfit,bankLoans,bankDeposits,bankAssets,bankCapitalRatio,
       shortDebt, longDebt, cashAndInvestments: totalCash, netCash, netDebt, ebitdaTtm, netDebtEbitda: ratio,
       salesTtm, netOperatingProfitTtm, netProfitTtm, operatingRoe, netProfitRoe,
       grossMargin: sales && gross != null ? gross / sales * 100 : null,
@@ -423,7 +435,28 @@ function scoreGrowth(medianGrowth) {
   const clipped=Math.max(-100,Math.min(200,medianGrowth));
   return 50+50*Math.tanh(clipped/60);
 }
-function calculateQuarterScores(rows) {
+function calculateQuarterScores(rows, company = {}) {
+  if (company.isBank) {
+    const bankRows=rows.map(row=>{
+      const yearAgo=rows.find(item=>item.quarter?.[0]===row.quarter?.[0]-1&&item.quarter?.[1]===row.quarter?.[1]);
+      return {...row,yoy:{interest:growthRate(row.bankNetInterestIncome,yearAgo?.bankNetInterestIncome),profit:growthRate(row.netProfit,yearAgo?.netProfit)}};
+    });
+    return bankRows.map((row,index)=>{
+      const recent=bankRows.slice(Math.max(0,index-3),index+1).map(item=>item.yoy).filter(Boolean);
+      const interestRates=recent.map(item=>item.interest).filter(Number.isFinite);
+      const profitRates=recent.map(item=>item.profit).filter(Number.isFinite);
+      const growthScore=[scoreGrowth(median(interestRates)),scoreGrowth(median(profitRates))].filter(Number.isFinite);
+      const levelScore=growthScore.length?growthScore.reduce((a,b)=>a+b,0)/growthScore.length:null;
+      const all=[...interestRates,...profitRates];
+      const consistencyScore=all.length?all.filter(value=>value>0).length/all.length*100:null;
+      const capitalRatio=row.bankCapitalRatio;
+      const capitalScore=Number.isFinite(capitalRatio)?Math.max(0,Math.min(100,(capitalRatio-4)/8*100)):null;
+      const parts=[{key:'growth',label:'Net faiz ve net kâr büyümesi',value:levelScore,weight:0.50},{key:'consistency',label:'Büyüme düzenliliği',value:consistencyScore,weight:0.25},{key:'capital',label:'Özkaynak / aktif',value:capitalScore,weight:0.25}];
+      const available=parts.filter(part=>Number.isFinite(part.value));
+      const score=available.length?available.reduce((sum,part)=>sum+part.value*part.weight,0)/available.reduce((sum,part)=>sum+part.weight,0):null;
+      return {...row,yoy:row.yoy,score,scoreParts:parts,scoreCoverage:recent.length};
+    });
+  }
   const growthRows=rows.map(row=>{
     const yearAgo=rows.find(item=>item.quarter?.[0]===row.quarter?.[0]-1&&item.quarter?.[1]===row.quarter?.[1]);
     return {...row,yoy:{sales:growthRate(row.sales,yearAgo?.sales),op:growthRate(row.netOperatingProfit,yearAgo?.netOperatingProfit)}};
@@ -479,7 +512,8 @@ function renderFinancialScore(rows, company) {
     return '<div class="score-part"><div><span>'+part.label+'</span><b>'+(value==null?'Veri yok':value+'/100')+'</b></div><div class="score-track"><i style="width:'+(value??0)+'%;background:'+(part.key==='liquidity'?'#67b8d5':color)+'"></i></div></div>';
   }).join('');
   const coverage=latest.scoreCoverage;
-  host.innerHTML='<div class="score-top"><div><h3>Çeyreklik finansal kalite puanı</h3><p>'+company.name+' • Son değerlendirilen dönem '+latest.label+'</p></div><div class="score-total" style="--score-color:'+color+'"><b>'+score+'</b><span>/ 100</span></div></div><div class="score-meter"><i style="width:'+score+'%;background:'+color+'"></i></div><div class="score-rating" style="color:'+color+'">'+name+'</div><div class="score-breakdown">'+parts+'</div><div class="score-history"><span>Çeyreklik puan geçmişi</span><div class="score-spark">'+rows.filter(row=>Number.isFinite(row.score)).map(row=>'<span tabindex="0" data-tip="'+escapeSvg(row.label)+' • '+Math.round(row.score)+'/100 puan" aria-label="'+escapeSvg(row.label)+': '+Math.round(row.score)+'/100" title="'+row.label+': '+Math.round(row.score)+'/100" style="height:'+Math.max(4,row.score)+'%"></span>').join('')+'</div></div><p class="score-method">Puan: büyüme seviyesi %45 (satış büyümesi %35, net faaliyet kârı büyümesi %65; son 4 aynı-çeyrek yıllık değişimin medyanı), pozitif büyüme düzenliliği %25, (nakit + finansal yatırımlar) / kısa vadeli finansal borç %30. Tek dönemlik sıçramalar medyan ve sınırlı büyüme dönüşümüyle yumuşatılır. Büyüme yalnızca önceki yıl karşılaştırma tabanı pozitif olduğunda hesaplanır. Eksik bileşenler kalan ağırlıklara orantılı dağıtılır; dönemsel nakit karşılama 1,5x ve üzerinde tam puandır. Bu gösterge yatırım tavsiyesi değildir.</p>';
+  const scoreMethod=company.isBank?'Banka puanı: net faiz geliri ve net kârın son 4 aynı-çeyrek yıllık büyüme medyanı (%50), pozitif büyüme düzenliliği (%25), özkaynak / aktif oranı (%25). Bankalarda FAVÖK ve net borç oranı kullanılmaz.':'Puan: büyüme seviyesi %45 (satış büyümesi %35, net faaliyet kârı büyümesi %65; son 4 aynı-çeyrek yıllık değişimin medyanı), pozitif büyüme düzenliliği %25, (nakit + finansal yatırımlar) / kısa vadeli finansal borç %30. Tek dönemlik sıçramalar medyan ve sınırlı büyüme dönüşümüyle yumuşatılır. Büyüme yalnızca önceki yıl karşılaştırma tabanı pozitif olduğunda hesaplanır. Eksik bileşenler kalan ağırlıklara orantılı dağıtılır; dönemsel nakit karşılama 1,5x ve üzerinde tam puandır.';
+  host.innerHTML='<div class="score-top"><div><h3>Çeyreklik finansal kalite puanı</h3><p>'+company.name+' • Son değerlendirilen dönem '+latest.label+'</p></div><div class="score-total" style="--score-color:'+color+'"><b>'+score+'</b><span>/ 100</span></div></div><div class="score-meter"><i style="width:'+score+'%;background:'+color+'"></i></div><div class="score-rating" style="color:'+color+'">'+name+'</div><div class="score-breakdown">'+parts+'</div><div class="score-history"><span>Çeyreklik puan geçmişi</span><div class="score-spark">'+rows.filter(row=>Number.isFinite(row.score)).map(row=>'<span tabindex="0" data-tip="'+escapeSvg(row.label)+' • '+Math.round(row.score)+'/100 puan" aria-label="'+escapeSvg(row.label)+': '+Math.round(row.score)+'/100" title="'+row.label+': '+Math.round(row.score)+'/100" style="height:'+Math.max(4,row.score)+'%"></span>').join('')+'</div></div><p class="score-method">'+scoreMethod+' Bu gösterge yatırım tavsiyesi değildir.</p>';
 }
 function renderFinancials() {
   if (!window.financialData) return;
@@ -504,14 +538,23 @@ function renderFinancials() {
       financialInflation.textContent = 'Enflasyon muhasebesi durumu bu şirketin veri dosyasında henüz belirtilmemiş.';
     }
   }
-  financialAllRows = calculateQuarterScores(buildFinancialRows(company));
+  financialAllRows = calculateQuarterScores(buildFinancialRows(company),company);
   renderFinancialScore(financialAllRows, company);
   let rows = financialAllRows;
   const limit = financialRange.value;
   if (limit !== 'all') rows = rows.slice(-Number(limit));
 
   const bar = (key,label,color) => ({key,label,color});
-  const charts = [
+  const bankCharts = company.isBank ? [
+    drawFinancialChart('Faiz gelirleri ve giderleri','Çeyreklik banka gelir tablosu • giderler eksi işaretle gösterilir',rows,[bar('bankInterestIncome','Faiz gelirleri','#75b7b2'),bar('bankInterestExpense','Faiz giderleri','#ef6f6c')],'₺ milyon'),
+    drawFinancialChart('Net faiz ve net komisyon geliri','Çeyreklik',rows,[bar('bankNetInterestIncome','Net faiz geliri','#4f91df'),bar('bankNetFeeIncome','Net komisyon geliri','#ef8c2f')],'₺ milyon'),
+    drawFinancialChart('Beklenen zarar karşılıkları','Çeyreklik • giderler eksi işaretle gösterilir',rows,[bar('bankProvisions','Beklenen zarar karşılıkları','#d77b79')],'₺ milyon'),
+    drawFinancialChart('Net faaliyet kârı ve net kâr','Çeyreklik',rows,[bar('bankOperatingProfit','Net faaliyet kârı','#75b7b2'),bar('netProfit','Net kâr','#8e79ad')],'₺ milyon'),
+    drawFinancialChart('Krediler ve mevduat','Dönem sonu bilanço bakiyeleri',rows,[bar('bankLoans','Krediler (net)','#4f91df'),bar('bankDeposits','Mevduat','#ef8c2f')],'₺ milyon'),
+    drawFinancialChart('Özkaynak / aktif toplamı','Bilanço dönemi sonundaki sermaye oranı',rows,[{key:'bankCapitalRatio',label:'Özkaynak / aktif',color:'#75b7b2',type:'line'}],'%',{percent:true,showPointValues:true}),
+    drawFinancialChart('Net kâra göre özkaynak kârlılığı (TTM)','Son 4 çeyrek net kâr / dönem başı ve dönem sonu ortalama özkaynak',rows,[{key:'netProfitRoe',label:'Net kâr / ortalama özkaynak',color:'#8e79ad',type:'line'}],'%',{percent:true,showPointValues:true}),
+  ] : null;
+  const charts = bankCharts || [
     drawFinancialChart('Satış gelirleri', 'Çeyreklik', rows, [bar('sales','Satış','#ef8c2f')], '₺ milyon'),
     drawTtmFinancialChart('TTM satış gelirleri', 'Son dört ardışık çeyreğin satış toplamı.', rows, 'salesTtm', 'salesTtmPeriodGrowth', 'satış', '#ef8c2f'),
     drawFinancialChart('Net faaliyet kârı*', 'Çeyreklik • görseldeki formül', rows, [bar('netOperatingProfit','Net faaliyet kârı','#75b7b2')], '₺ milyon'),
