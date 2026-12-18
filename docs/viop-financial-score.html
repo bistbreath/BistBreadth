@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VİOP Finansal Puan Karşılaştırması</title>
+<link rel="stylesheet" href="style.css?v=20261218-financial">
+<style>
+.viop-score-main{max-width:1480px;margin:0 auto;padding:18px 22px 42px}
+.viop-score-panel{background:#111d30;border:1px solid #263950;border-radius:12px;padding:22px}
+.viop-score-heading{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;margin-bottom:20px}
+.viop-score-heading h2{margin:0 0 7px;font-size:22px}
+.viop-score-heading p,.score-note{color:#a6bdd9;line-height:1.6}
+.score-asof{color:#83baff;white-space:nowrap;font-size:13px}
+.score-summary{display:flex;gap:12px;flex-wrap:wrap;margin:0 0 14px}
+.score-summary span{padding:7px 11px;background:#0d1727;border:1px solid #293d57;border-radius:8px;color:#b7cbe2;font-size:13px}
+.score-table-wrap{overflow:auto;border:1px solid #293d57;border-radius:9px}
+.score-table{width:100%;border-collapse:collapse;min-width:900px}
+.score-table th,.score-table td{padding:12px 14px;text-align:left;border-bottom:1px solid #28394f}
+.score-table th{background:#17253a;color:#a9c6e9;font-size:13px;white-space:nowrap}
+.score-table th button{all:unset;cursor:pointer;color:inherit}
+.score-table th button:hover{color:#fff}
+.score-table tr:last-child td{border-bottom:0}
+.score-table tbody tr:hover{background:#17253a}
+.rank-cell{width:58px;color:#90a9c4}
+.score-ticker{font-weight:800;color:#f1f6ff}
+.score-name{display:block;color:#9ab2cd;font-size:12px;margin-top:3px}
+.score-pill{font-weight:800;color:#58dfb5;background:#12362f;border-radius:8px;padding:6px 9px;display:inline-block;min-width:43px;text-align:center}
+.score-raw{font-weight:600;color:#9aadc4;margin-left:5px}
+.inflation-state{font-size:12px;white-space:nowrap}
+.inflation-state.yes{color:#5bd4ad}.inflation-state.pending{color:#efc86f}.inflation-state.no{color:#f69c91}.inflation-state.unknown{color:#aab7c7}
+.score-note{font-size:13px;margin:17px 0 0}
+.score-note a{color:#80b7ff}
+.viop-score-status{color:#a6bdd9;padding:16px}
+@media(max-width:720px){.viop-score-main{padding:10px}.viop-score-panel{padding:14px}.viop-score-heading{display:block}.score-asof{display:block;margin-top:10px}}
+</style>
+</head>
+<body>
+<header class="top">
+ <div><div class="eyebrow">BIST MARKET BREADTH • VİOP KARŞILAŞTIRMASI</div><h1>VİOP Finansal <span>Puanı</span></h1><p>VİOP hisselerinin enflasyon muhasebesi dikkate alınmış finansal puan sıralaması</p></div>
+ <nav class="site-nav" aria-label="Site sayfaları"><a href="index.html#financials">Finansal Tablolar</a><a href="rs-rating.html">RS Rating</a><a class="active" href="viop-financial-score.html">VİOP Finansal Puanı</a><a href="macro-economy.html">Makro Ekonomi</a></nav>
+</header>
+<main class="viop-score-main">
+<section class="viop-score-panel">
+ <div class="viop-score-heading"><div><h2>Şirket karşılaştırması</h2><p>Enflasyon düzeltmesi uygulanmış puan ana değer; parantez içindeki değer ham puandır.</p></div><span class="score-asof" id="score-asof">Veriler yükleniyor…</span></div>
+ <div class="score-summary" id="score-summary"></div>
+ <div class="score-table-wrap"><table class="score-table"><thead><tr><th><button data-sort="rank">Rank</button></th><th><button data-sort="ticker">Hisse kodu</button></th><th><button data-sort="sector">Sektör</button></th><th><button data-sort="period">Son dönem</button></th><th><button data-sort="inflation">Enflasyon muhasebesi</button></th><th><button data-sort="score">Puan · düzeltilmiş (ham)</button></th></tr></thead><tbody id="viop-score-rows"><tr><td colspan="6" class="viop-score-status">Finansal veriler yükleniyor…</td></tr></tbody></table></div>
+ <p class="score-note"><b>Yöntem:</b> Son dört çeyreğin aynı çeyreğe göre büyüme medyanı, pozitif büyüme düzenliliği ve bilanço gücü değerlendirilir. Bankalarda satış/FAVÖK ve nakit-borç ölçüsü yerine net faiz geliri/net kâr büyümesi, özkaynak/aktif oranı kullanılır. TMS 29 uygulandığı doğrulanan tablolarda raporlanmış büyüme zaten enflasyon düzeltmelidir; bu yüzden düzeltilmiş ve ham puan eşittir. Uygulanmadığı açıkça belirtilmişse düzeltilmemiş puan parantezde, TÜFE ile deflate edilen puan ana değer olarak gösterilir. Teyit edilemeyen ancak TMS 29 kapsamında olması beklenen şirketler ayrıca işaretlenir; kaynak tabloda uygulama kanıtı olmadan ikinci kez düzeltme yapılmaz. TÜFE oranları: <a href="https://veriportali.tuik.gov.tr/Bulten/Index?p=Tuketici-Fiyat-Endeksi-Aralik-2025-58294" target="_blank" rel="noreferrer">2025/12</a>, <a href="https://veriportali.tuik.gov.tr/tr/press/58295" target="_blank" rel="noreferrer">2026/3</a>, <a href="https://veriportali.tuik.gov.tr/tr/press/58289" target="_blank" rel="noreferrer">2026/6</a>, <a href="https://veriportali.tuik.gov.tr/tr/press/58298" target="_blank" rel="noreferrer">2026/9</a>. Karşılaştırma araştırma aracıdır; yatırım tavsiyesi değildir.</p>
+</section>
+</main>
+<script src="viop-financial-score.js?v=20261218-1"></script>
+</body></html>
