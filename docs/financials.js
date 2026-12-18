@@ -620,6 +620,7 @@ fetch('./data/financials.json',{cache:'no-store'}).then(response=>{
     financialTickerRows[0]?.ticker||'';
   financialSelect.value=initialTicker;
   renderFinancials();
+  financialSelect.dispatchEvent(new Event('change'));
 }).catch(error=>{
   financialStatus.textContent=error.message;
   financialContainer.innerHTML='<div class="financial-chart-empty">Finansal tablolar şu anda yüklenemiyor.</div>';
@@ -664,6 +665,7 @@ function chooseTicker(ticker) {
   financialSelect.value=ticker;
   closeTickerOptions();
   renderFinancials();
+  financialSelect.dispatchEvent(new Event('change'));
 }
 financialSelect.addEventListener('focus',()=>renderTickerOptions(''));
 financialSelect.addEventListener('input',()=>{
