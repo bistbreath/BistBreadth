@@ -3,6 +3,8 @@ const financialRange = document.getElementById('financial-range');
 const financialContainer = document.getElementById('financial-charts');
 const financialStatus = document.getElementById('financial-status');
 const financialInflation = document.getElementById('financial-inflation');
+const financialTickerOptions = document.getElementById('financial-ticker-options');
+let financialTickerRows = [];
 let financialAllRows = [];
 const ttmVisibility = new Map();
 const quarterColors = {1:'#4f7fb3',2:'#ef8c2f',3:'#75b7b2',4:'#a878a5'};
@@ -517,8 +519,17 @@ function renderFinancialScore(rows, company) {
 }
 function renderFinancials() {
   if (!window.financialData) return;
-  const ticker = financialSelect.value;
+  const ticker = financialSelect.value.trim().toUpperCase();
   const company = window.financialData.companies[ticker];
+  if (!company) {
+    financialStatus.textContent = 'Bu kodla eşleşen şirket bulunamadı. Listeden bir hisse seçin.';
+    financialContainer.innerHTML = '<div class="financial-chart-empty">Hisse kodu bulunamadı.</div>';
+    document.getElementById('financial-score').innerHTML = '<div class="score-empty">Hisse kodu bulunamadı.</div>';
+    financialInflation.textContent = 'Enflasyon muhasebesi bilgisi için listeden bir şirket seçin.';
+    financialInflation.className = 'financial-inflation-info unknown';
+    return;
+  }
+  financialSelect.value = ticker;
   const inflationInfo = company.inflationAccounting;
   if (financialInflation) {
     if (inflationInfo?.applied === true) {
@@ -601,6 +612,13 @@ fetch('./data/financials.json',{cache:'no-store'}).then(response=>{
   return response.json();
 }).then(fundamentals=>{
   window.financialData=fundamentals;
+  financialTickerRows=Object.entries(fundamentals.companies||{}).map(([ticker,company])=>({ticker,name:company.name||ticker}))
+    .sort((a,b)=>a.ticker.localeCompare(b.ticker,'en'));
+  const requestedTicker=new URLSearchParams(window.location.search).get('ticker')?.trim().toUpperCase();
+  const initialTicker=financialTickerRows.some(row=>row.ticker===requestedTicker)?requestedTicker:
+    financialTickerRows.some(row=>row.ticker===financialSelect.value.trim().toUpperCase())?financialSelect.value.trim().toUpperCase():
+    financialTickerRows[0]?.ticker||'';
+  financialSelect.value=initialTicker;
   renderFinancials();
 }).catch(error=>{
   financialStatus.textContent=error.message;
@@ -629,7 +647,51 @@ financialContainer.addEventListener('pointermove', event => {
 financialContainer.addEventListener('pointerleave', () => {
   financialContainer.querySelectorAll('.financial-tooltip').forEach(node => { node.hidden = true; });
 });
-financialSelect.addEventListener('change', renderFinancials);
+function renderTickerOptions(query='') {
+  if (!financialTickerOptions) return;
+  const normalized=query.trim().toLocaleLowerCase('tr-TR');
+  const matches=financialTickerRows.filter(row=>!normalized||row.ticker.toLocaleLowerCase('tr-TR').includes(normalized)||row.name.toLocaleLowerCase('tr-TR').includes(normalized));
+  financialTickerOptions.innerHTML=matches.length?matches.map(row=>'<button type="button" class="financial-ticker-option" role="option" data-ticker="'+escapeSvg(row.ticker)+'"><b>'+escapeSvg(row.ticker)+'</b><small>'+escapeSvg(row.name)+'</small></button>').join(''):'<div class="financial-ticker-option">Eşleşme bulunamadı</div>';
+  financialTickerOptions.hidden=false;
+  financialSelect.setAttribute('aria-expanded','true');
+}
+function closeTickerOptions() {
+  if (!financialTickerOptions) return;
+  financialTickerOptions.hidden=true;
+  financialSelect.setAttribute('aria-expanded','false');
+}
+function chooseTicker(ticker) {
+  financialSelect.value=ticker;
+  closeTickerOptions();
+  renderFinancials();
+}
+financialSelect.addEventListener('focus',()=>renderTickerOptions(''));
+financialSelect.addEventListener('input',()=>{
+  const query=financialSelect.value.trim();
+  const normalized=query.toLocaleUpperCase('tr-TR');
+  const exact=financialTickerRows.find(row=>row.ticker===normalized);
+  if(exact){chooseTicker(exact.ticker);return;}
+  renderTickerOptions(query);
+});
+financialSelect.addEventListener('keydown',event=>{
+  if(event.key==='Escape'){closeTickerOptions();return;}
+  if(event.key==='Enter'){
+    event.preventDefault();
+    const query=financialSelect.value.trim().toLocaleLowerCase('tr-TR');
+    const exact=financialTickerRows.find(row=>row.ticker.toLocaleLowerCase('tr-TR')===query||row.name.toLocaleLowerCase('tr-TR')===query);
+    const first=financialTickerOptions.querySelector('[data-ticker]');
+    if(exact)chooseTicker(exact.ticker);
+    else if(first)chooseTicker(first.dataset.ticker);
+    else {closeTickerOptions();renderFinancials();}
+  }
+});
+financialTickerOptions?.addEventListener('click',event=>{
+  const option=event.target.closest('[data-ticker]');
+  if(option)chooseTicker(option.dataset.ticker);
+});
+document.addEventListener('pointerdown',event=>{
+  if(!event.target.closest('.financial-ticker-picker'))closeTickerOptions();
+});
 financialRange.addEventListener('change', renderFinancials);
 
 
