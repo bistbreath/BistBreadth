@@ -60,7 +60,8 @@ const periodText=period=>period||'—';
 function render(){
  const sorted=[...rows].sort((a,b)=>{
   let av,bv;
-  if(sortKey==='score'){av=a.score;bv=b.score;}
+  if(sortKey==='rank'){av=a.score;bv=b.score;}
+  else if(sortKey==='score'){av=a.score;bv=b.score;}
   else if(sortKey==='ticker'){av=a.ticker;bv=b.ticker;}
   else if(sortKey==='sector'){av=a.sector;bv=b.sector;}
   else if(sortKey==='period'){av=a.latest?.period;bv=b.latest?.period;}
