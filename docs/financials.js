@@ -2,6 +2,7 @@ const financialSelect = document.getElementById('financial-ticker');
 const financialRange = document.getElementById('financial-range');
 const financialContainer = document.getElementById('financial-charts');
 const financialStatus = document.getElementById('financial-status');
+const financialInflation = document.getElementById('financial-inflation');
 let financialAllRows = [];
 const ttmVisibility = new Map();
 const quarterColors = {1:'#4f7fb3',2:'#ef8c2f',3:'#75b7b2',4:'#a878a5'};
@@ -484,6 +485,21 @@ function renderFinancials() {
   if (!window.financialData) return;
   const ticker = financialSelect.value;
   const company = window.financialData.companies[ticker];
+  const inflationInfo = company.inflationAccounting;
+  if (financialInflation) {
+    if (inflationInfo?.applied === true) {
+      financialInflation.className = 'financial-inflation-info applied';
+      financialInflation.textContent = 'Enflasyon muhasebesi: Uygulanıyor • ' +
+        inflationInfo.period + ' dönemi • ' + inflationInfo.evidence;
+    } else if (inflationInfo?.applied === false) {
+      financialInflation.className = 'financial-inflation-info not-applied';
+      financialInflation.textContent = 'Enflasyon muhasebesi: Uygulanmıyor • ' +
+        (inflationInfo.period || 'Son dönem') + ' • ' + inflationInfo.evidence;
+    } else {
+      financialInflation.className = 'financial-inflation-info unknown';
+      financialInflation.textContent = 'Enflasyon muhasebesi durumu bu şirketin veri dosyasında henüz belirtilmemiş.';
+    }
+  }
   financialAllRows = calculateQuarterScores(buildFinancialRows(company));
   renderFinancialScore(financialAllRows, company);
   let rows = financialAllRows;
