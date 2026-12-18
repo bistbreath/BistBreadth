@@ -8,6 +8,7 @@ const pct=(current,prior)=>Number.isFinite(current)&&Number.isFinite(prior)&&pri
 const median=values=>{const a=values.filter(Number.isFinite).sort((x,y)=>x-y);if(!a.length)return null;const m=Math.floor(a.length/2);return a.length%2?a[m]:(a[m-1]+a[m])/2;};
 const growthScore=value=>Number.isFinite(value)?50+50*Math.tanh(Math.max(-100,Math.min(200,value))/60):null;
 const clamp=value=>Math.max(0,Math.min(100,value));
+const scoreTone=value=>!Number.isFinite(value)?'':value>=70?'strong':value<30?'weak':'';
 const bankBalanceScore=row=>Number.isFinite(row.bankAssets)&&row.bankAssets>0&&Number.isFinite(row.equity)?clamp((row.equity/row.bankAssets*100-4)/8*100):null;
 const industrialBalanceScore=row=>{
  const cash=(row.cash||0)+(row.financialInvestments||0),debt=row.shortTermDebt;
@@ -73,7 +74,7 @@ function render(){
  tbody.innerHTML=sorted.map((item,index)=>{
   const score=item.score==null?'—':Math.round(item.score);
   const raw=item.raw==null?'—':Math.round(item.raw);
-  return '<tr><td class="rank-cell">'+(index+1)+'</td><td><span class="score-ticker">'+item.ticker+(item.bank?' · Banka':'')+'</span><span class="score-name">'+item.company.name+'</span></td><td>'+item.sector+'</td><td>'+periodText(item.latest?.period)+'</td><td><span class="inflation-state '+item.inflationClass+'">'+item.inflationLabel+'</span></td><td><span class="score-pill">'+score+'</span><span class="score-raw">('+raw+')</span></td></tr>';
+  return '<tr><td class="rank-cell">'+(index+1)+'</td><td><span class="score-ticker">'+item.ticker+(item.bank?' · Banka':'')+'</span><span class="score-name">'+item.company.name+'</span></td><td>'+item.sector+'</td><td>'+periodText(item.latest?.period)+'</td><td><span class="inflation-state '+item.inflationClass+'">'+item.inflationLabel+'</span></td><td><span class="score-pill '+scoreTone(item.score)+'">'+score+'</span><span class="score-raw '+scoreTone(item.raw)+'">('+raw+')</span></td></tr>';
  }).join('');
  document.querySelectorAll('[data-sort]').forEach(button=>button.textContent=button.dataset.label||button.textContent.replace(/[ ↑↓]$/,''));
 }
