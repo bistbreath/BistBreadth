@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Finansal Tablolar • BIST</title>
+<link rel="stylesheet" href="style.css?v=20261218-financial-pages">
+<style>
+.financials-main{max-width:1140px;margin:0 auto;padding:18px 22px 42px}
+.financial-top h1{margin:0}.financial-top p{margin:7px 0 0}
+.financial-ticker-picker{position:relative;width:min(330px,70vw)}
+.financial-ticker-picker input{width:100%;box-sizing:border-box;border:1px solid #293d57;border-radius:7px;background:#0d1727;color:#f3f7fd;padding:9px 11px;font:inherit;outline:none}
+.financial-ticker-picker input:focus{border-color:#70aef5;box-shadow:0 0 0 2px #4386d933}
+.financial-ticker-options{position:absolute;z-index:30;top:calc(100% + 6px);left:0;width:100%;max-height:300px;overflow:auto;border:1px solid #3b526e;border-radius:9px;background:#0b1422;box-shadow:0 12px 30px #0008;padding:4px}
+.financial-ticker-options[hidden]{display:none}
+.financial-ticker-option{width:100%;display:flex;justify-content:space-between;gap:12px;border:0;border-radius:6px;background:transparent;color:#edf4ff;text-align:left;padding:8px 9px;cursor:pointer;font:inherit}
+.financial-ticker-option:hover,.financial-ticker-option:focus{background:#1a2a40;outline:none}
+.financial-ticker-option small{color:#98adc7}
+@media(max-width:720px){.financials-main{padding:12px 10px 30px}}
+</style>
+</head>
+<body>
+<header class="top financial-top">
+ <div><div class="eyebrow">BIST MARKET BREADTH • ŞİRKET ANALİZİ</div><h1>Finansal <span>Tablolar</span></h1><p>Şirket bazında çeyreklik finansal veriler ve oranlar</p></div>
+ <nav class="site-nav" aria-label="Site sayfaları"><a href="index.html">Market Breadth</a><a class="active" href="financials.html">Finansal Tablolar</a><a href="rs-rating.html">RS Rating</a><a href="viop-financial-score.html">VİOP Finansal Puanı</a><a href="macro-economy.html">Makro Ekonomi</a></nav>
+</header>
+<main class="financials-main">
+  <section id="financials" class="financials-panel">
+  <div class="financial-head">
+   <div><div class="eyebrow">ŞİRKET ANALİZİ</div><h2>Finansal tablolar</h2><p>Şirketlerin çeyreklik finansal tabloları, banka ve şirketlere uygun oranlar ile puan geçmişi.</p></div>
+   <div class="financial-controls">
+    <label>Hisse
+     <div class="financial-ticker-picker">
+      <input id="financial-ticker" type="text" value="AEFES" placeholder="Kod veya şirket adı yazın" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="financial-ticker-options">
+      <div id="financial-ticker-options" class="financial-ticker-options" role="listbox" hidden></div>
+     </div>
+    </label>
+    <label>Dönem
+     <select id="financial-range"><option value="10">Son 10 çeyrek</option><option value="20">Son 20 çeyrek</option><option value="all">Tüm dönemler</option></select>
+    </label>
+   </div>
+  </div>
+  <div id="financial-status" class="financial-status">Finansal veriler yükleniyor…</div>
+  <div id="financial-inflation" class="financial-inflation-info unknown" role="status">Enflasyon muhasebesi bilgisi yükleniyor…</div>
+  <article id="financial-score" class="financial-score-card"><div class="score-empty">Finansal puan hesaplanıyor…</div></article>
+
+  <section class="company-updates" aria-labelledby="company-updates-title">
+   <div><h3 id="company-updates-title">Şirket gelişmeleri ve beklentiler</h3><p class="company-updates-intro">KAP açıklamaları ve faaliyet raporlarından, satış ve kârlılığı etkileyebilecek gelişmeler ile beklenti revizyonları. Bilgiler kaynaklarıyla verilir; otomatik tarama yapılmaz.</p></div>
+   <div id="company-update-status" class="company-update-meta">Şirket bilgileri hazırlanıyor…</div>
+   <div id="company-update-content"></div>
+  </section>
+  <div id="financial-charts" class="financial-charts"></div>
+  <p class="financial-method"><b>Hesaplama:</b> Tutarlar kaynak dosyadaki değerlerden ₺ milyon cinsine çevrilir. Net faaliyet kârı = brüt kâr + genel yönetim + pazarlama/satış/dağıtım + Ar-Ge giderleri (giderler eksi değerli). Marj ortalaması basit 4 çeyrek ortalamasıdır. Net borç/FAVÖK; kısa ve uzun vadeli finansal borçlardan nakit ve kısa/uzun vadeli finansal yatırımlar çıkarılarak, son dört çeyrek faaliyet kârı + amortisman toplamına bölünür. Bilanço serileri dönem sonu değeridir.</p>
+ </section>
+
+</main>
+<footer><span>Araştırma amaçlıdır; yatırım tavsiyesi değildir.</span><span>Veri kaynakları: Şirket finansal tabloları</span></footer>
+<script src="financials.js?v=20261218-searchable-picker"></script>
+<script src="company-updates.js?v=20261109-1"></script>
+</body></html>
