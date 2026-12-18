@@ -74,7 +74,7 @@ function render(){
  tbody.innerHTML=sorted.map((item,index)=>{
   const score=item.score==null?'—':Math.round(item.score);
   const raw=item.raw==null?'—':Math.round(item.raw);
-  return '<tr><td class="rank-cell">'+(index+1)+'</td><td><span class="score-ticker">'+item.ticker+(item.bank?' · Banka':'')+'</span><span class="score-name">'+item.company.name+'</span></td><td>'+item.sector+'</td><td>'+periodText(item.latest?.period)+'</td><td><span class="inflation-state '+item.inflationClass+'">'+item.inflationLabel+'</span></td><td><span class="score-pill '+scoreTone(item.score)+'">'+score+'</span><span class="score-raw '+scoreTone(item.raw)+'">('+raw+')</span></td></tr>';
+  return '<tr><td class="rank-cell">'+(index+1)+'</td><td><a class="score-company-link" href="financials.html?ticker='+encodeURIComponent(item.ticker)+'"><span class="score-ticker">'+item.ticker+(item.bank?' · Banka':'')+'</span><span class="score-name">'+item.company.name+'</span></a></td><td>'+item.sector+'</td><td>'+periodText(item.latest?.period)+'</td><td><span class="inflation-state '+item.inflationClass+'">'+item.inflationLabel+'</span></td><td><span class="score-pill '+scoreTone(item.score)+'">'+score+'</span><span class="score-raw '+scoreTone(item.raw)+'">('+raw+')</span></td></tr>';
  }).join('');
  document.querySelectorAll('[data-sort]').forEach(button=>button.textContent=button.dataset.label||button.textContent.replace(/[ ↑↓]$/,''));
 }
