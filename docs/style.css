@@ -10,6 +10,7 @@
 .financial-status{margin:10px 0 10px;color:#91a2b8;font-size:12px}
 .financial-inflation-info{margin:0 0 14px;padding:9px 11px;border:1px solid #2a3e59;border-radius:8px;background:#0d1828;color:#c3d3e8;font-size:12px;line-height:1.5}
 .financial-inflation-info.applied{border-color:#24624f;color:#67ddb3}
+.financial-inflation-info.expected{border-color:#425b79;color:#b7d1f3}
 .financial-inflation-info.not-applied{border-color:#6b4e35;color:#f3bd75}
 .financial-inflation-info.unknown{color:#a9bad0}
 .financial-charts{display:flex;flex-direction:column;gap:12px}
