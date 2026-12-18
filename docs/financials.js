@@ -491,6 +491,10 @@ function renderFinancials() {
       financialInflation.className = 'financial-inflation-info applied';
       financialInflation.textContent = 'Enflasyon muhasebesi: Uygulanıyor • ' +
         inflationInfo.period + ' dönemi • ' + inflationInfo.evidence;
+    } else if (inflationInfo?.expected === true) {
+      financialInflation.className = 'financial-inflation-info expected';
+      financialInflation.textContent = 'Enflasyon muhasebesi: TMS 29 kapsamında uygulanması bekleniyor • ' +
+        (inflationInfo.period || 'Son dönem') + ' • ' + inflationInfo.basis;
     } else if (inflationInfo?.applied === false) {
       financialInflation.className = 'financial-inflation-info not-applied';
       financialInflation.textContent = 'Enflasyon muhasebesi: Uygulanmıyor • ' +
