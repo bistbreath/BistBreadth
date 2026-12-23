@@ -495,12 +495,28 @@ def build_follow_through_history(
         return []
 
     benchmark_close = pd.to_numeric(benchmark["close"], errors="coerce").dropna()
-    dates = benchmark_close.index[benchmark_close.index <= pd.Timestamp(as_of)].sort_values().unique()
-    if len(dates) < 3:
-        return []
-
+    cutoff = pd.Timestamp(as_of)
     snapshot_dates = sorted(history)
     snapshots = [history[date] for date in snapshot_dates]
+    all_symbols = set().union(*history.values())
+    # The benchmark feed can omit a session even when stock quotes exist.
+    # Include well-covered stock sessions so a missing benchmark date cannot
+    # turn nonconsecutive closes into a follow-through observation.
+    calendar_coverage = Counter()
+    for symbol in all_symbols:
+        frame = prices.get(symbol)
+        if frame is None or frame.empty or "close" not in frame:
+            continue
+        close = pd.to_numeric(frame["close"], errors="coerce").dropna()
+        calendar_coverage.update(close.index[(close.index <= cutoff) & (close > 0)].unique())
+    sessions = set(benchmark_close.index[benchmark_close.index <= cutoff])
+    for date, count in calendar_coverage.items():
+        snapshot_index = bisect_right(snapshot_dates, date) - 1
+        if snapshot_index >= 0 and count >= max(30, (len(snapshots[snapshot_index]) + 1) // 2):
+            sessions.add(date)
+    dates = pd.DatetimeIndex(sorted(sessions))
+    if len(dates) < 3:
+        return []
     members_by_session = [set(), set()]
     for position in range(2, len(dates)):
         snapshot_index = bisect_right(snapshot_dates, dates[position - 1]) - 1
@@ -513,7 +529,7 @@ def build_follow_through_history(
     negative = np.zeros(len(dates), dtype=np.int64)
     negative_follow = np.zeros(len(dates), dtype=np.int64)
 
-    for symbol in set().union(*history.values()):
+    for symbol in all_symbols:
         frame = prices.get(symbol)
         if frame is None or frame.empty or "close" not in frame:
             continue
@@ -708,7 +724,7 @@ def main() -> None:
         last_closed_day -= timedelta(days=1)
     while last_closed_day.weekday() >= 5:
         last_closed_day -= timedelta(days=1)
-    follow_as_of = min(pd.Timestamp(market_breadth["as_of"]), pd.Timestamp(last_closed_day)).strftime("%Y-%m-%d")
+    follow_as_of = last_closed_day.strftime("%Y-%m-%d")
     market_breadth["follow_through_history"] = build_follow_through_history(
         prices, history["XUTUM"], prices.get("XU100"), follow_as_of
     )
