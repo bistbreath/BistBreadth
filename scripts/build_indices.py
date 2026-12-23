@@ -702,12 +702,19 @@ def main() -> None:
         history[code] = add_broad_universe_ipo_dates(history[code], prices)
     rs_ratings = build_rs_ratings(prices, current["XUTUM"], sectors, fetched_at)
     market_breadth = build_market_breadth(prices, current["XUTUM"], prices.get("XU100"))
+    now_tr = datetime.now(ZoneInfo("Europe/Istanbul"))
+    last_closed_day = now_tr.date()
+    if now_tr.weekday() < 5 and (now_tr.hour, now_tr.minute) < (18, 15):
+        last_closed_day -= timedelta(days=1)
+    while last_closed_day.weekday() >= 5:
+        last_closed_day -= timedelta(days=1)
+    follow_as_of = min(pd.Timestamp(market_breadth["as_of"]), pd.Timestamp(last_closed_day)).strftime("%Y-%m-%d")
     market_breadth["follow_through_history"] = build_follow_through_history(
-        prices, history["XUTUM"], prices.get("XU100"), market_breadth["as_of"]
+        prices, history["XUTUM"], prices.get("XU100"), follow_as_of
     )
     market_breadth["follow_through_method"] = (
         "Önceki seansta yükselen veya düşen hisselerin sonraki seansta aynı yönde kapanması. "
-        "Üyelik önceki seans tarihine göre, üç ardışık seansın kapanışıyla hesaplanır."
+        "Üyelik önceki seans tarihine göre, üç ardışık tamamlanmış seansın kapanışıyla hesaplanır."
     )
     # Do not publish a new update stamp when Yahoo's latest usable session is stale.
     # During the session, the previous completed weekday is expected; after the
