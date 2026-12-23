@@ -17,6 +17,11 @@ let stageHistoryChart;
 let stage2HistorySeries;
 let stage4HistorySeries;
 let stageHistoryRows = [];
+let followHistoryChart;
+let followPositiveSeries;
+let followNegativeSeries;
+let followHistoryRows = [];
+let followHistoryMode = 'count';
 let highLowHistoryChart;
 let netHighLowSeries;
 let highLowSmaSeries;
@@ -177,6 +182,81 @@ function renderFollowThrough(report) {
   );
 }
 
+function renderFollowThroughHistory(history) {
+  const container = document.getElementById('follow-history-chart');
+  const tooltip = document.getElementById('follow-history-tooltip');
+  const latest = document.getElementById('follow-history-latest');
+  if (!container || !tooltip || !latest) return;
+
+  followHistoryRows = (history || []).map(row => ({
+    time: row[0], positive: row[1], positiveTotal: row[2],
+    negative: row[3], negativeTotal: row[4], priced: row[5], universe: row[6],
+  }));
+  if (!followHistoryRows.length) {
+    latest.textContent = 'Geçmiş veriler bir sonraki fiyat yenilemesinde hazırlanacak.';
+    return;
+  }
+
+  if (!followHistoryChart) {
+    followHistoryChart = LightweightCharts.createChart(container, {
+      width: Math.max(1, Math.round(container.clientWidth)),
+      height: Math.max(1, Math.round(container.clientHeight)),
+      layout: { background: { color: '#111c2e' }, textColor: '#91a2b8' },
+      grid: { vertLines: { color: '#1d2a3d' }, horzLines: { color: '#1d2a3d' } },
+      rightPriceScale: { borderColor: '#28374c', scaleMargins: { top: 0.12, bottom: 0.12 } },
+      timeScale: { borderColor: '#28374c', timeVisible: false, rightOffset: 2 },
+      crosshair: { mode: 0 },
+    });
+    container.appendChild(tooltip);
+    followPositiveSeries = followHistoryChart.addLineSeries({ color: '#42c7a5', lineWidth: 2, title: 'Pozitif → Pozitif' });
+    followNegativeSeries = followHistoryChart.addLineSeries({ color: '#ff7777', lineWidth: 2, title: 'Negatif → Negatif' });
+    followHistoryChart.subscribeCrosshairMove(param => {
+      if (!param.point || !param.time) { tooltip.hidden = true; return; }
+      const row = followHistoryRows.find(item => item.time === dateKey(param.time));
+      if (!row || row.positive == null || row.negative == null) { tooltip.hidden = true; return; }
+      const percent = (count, total) => total ? '%' + (100 * count / total).toLocaleString('tr-TR', { maximumFractionDigits: 2 }) : '—';
+      tooltip.innerHTML = '<strong>' + dateFmt(row.time) + '</strong>' +
+        '<span class="follow-positive-text">Pozitif → Pozitif <b>' + row.positive + '/' + row.positiveTotal + ' · ' + percent(row.positive, row.positiveTotal) + '</b></span>' +
+        '<span class="follow-negative-text">Negatif → Negatif <b>' + row.negative + '/' + row.negativeTotal + ' · ' + percent(row.negative, row.negativeTotal) + '</b></span>' +
+        '<small>Fiyat kapsamı ' + row.priced + '/' + row.universe + '</small>';
+      tooltip.hidden = false;
+      const bounds = container.getBoundingClientRect();
+      tooltip.style.left = Math.max(6, Math.min(bounds.width - (tooltip.offsetWidth || 230) - 6, param.point.x + 12)) + 'px';
+      tooltip.style.top = Math.max(6, Math.min(bounds.height - (tooltip.offsetHeight || 90) - 6, param.point.y + 12)) + 'px';
+    });
+    new ResizeObserver(entries => {
+      const rect = entries[0]?.contentRect;
+      if (rect?.width > 0 && rect?.height > 0) followHistoryChart.resize(Math.round(rect.width), Math.round(rect.height));
+    }).observe(container);
+  }
+  updateFollowThroughHistoryChart();
+}
+
+function updateFollowThroughHistoryChart() {
+  if (!followHistoryChart) return;
+  const percentMode = followHistoryMode === 'percent';
+  const format = {
+    type: 'custom', minMove: percentMode ? 0.1 : 1,
+    formatter: value => percentMode ? Number(value).toLocaleString('tr-TR', { maximumFractionDigits: 1 }) + '%' : Math.round(value).toLocaleString('tr-TR'),
+  };
+  followPositiveSeries.applyOptions({ priceFormat: format });
+  followNegativeSeries.applyOptions({ priceFormat: format });
+  const points = (countKey, totalKey) => followHistoryRows.map(row => {
+    const count = row[countKey], total = row[totalKey];
+    if (count == null || (percentMode && !total)) return { time: row.time };
+    return { time: row.time, value: percentMode ? 100 * count / total : count };
+  });
+  followPositiveSeries.setData(points('positive', 'positiveTotal'));
+  followNegativeSeries.setData(points('negative', 'negativeTotal'));
+  const last = [...followHistoryRows].reverse().find(row => row.positive != null && row.negative != null);
+  const latest = document.getElementById('follow-history-latest');
+  if (last) {
+    const pct = (count, total) => total ? '%' + (100 * count / total).toLocaleString('tr-TR', { maximumFractionDigits: 2 }) : '—';
+    latest.innerHTML = '<span>' + dateFmt(last.time) + '</span><span class="follow-positive-text">Pozitif <b>' + last.positive + '/' + last.positiveTotal + ' · ' + pct(last.positive, last.positiveTotal) + '</b></span>' +
+      '<span class="follow-negative-text">Negatif <b>' + last.negative + '/' + last.negativeTotal + ' · ' + pct(last.negative, last.negativeTotal) + '</b></span>';
+  } else latest.textContent = 'Yeterli ardışık fiyat verisi bulunamadı.';
+}
+
 function renderStageHistory(history) {
   if (!history?.length) return;
   stageHistoryRows = history;
@@ -280,6 +360,7 @@ function renderMarketBreadth(report) {
   if (!report) return;
   renderHighLowHistory(report.high_low_history);
   renderStageHistory(report.stage_history);
+  renderFollowThroughHistory(report.follow_through_history);
   const pct = value => value == null ? '—' : `${Number(value).toLocaleString('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`;
   document.getElementById('breadth-date').textContent = `Kapanış verisi • ${dateFmt(report.as_of)}`;
   document.getElementById('breadth-coverage').textContent = `XUTUM • ${report.universe_count} hisse evreni`;
@@ -338,6 +419,18 @@ function renderIndex(code) {
   document.querySelectorAll('[data-range]').forEach(button => button.classList.toggle('active', button.dataset.range === selectedRange));
   showRange(selectedRange);
 }
+
+document.querySelectorAll('[data-ft-mode]').forEach(button => {
+  button.addEventListener('click', () => {
+    followHistoryMode = button.dataset.ftMode;
+    document.querySelectorAll('[data-ft-mode]').forEach(item => {
+      const active = item === button;
+      item.classList.toggle('active', active);
+      item.setAttribute('aria-pressed', String(active));
+    });
+    updateFollowThroughHistoryChart();
+  });
+});
 
 document.querySelectorAll('[data-range]').forEach(button => {
   button.addEventListener('click', () => {

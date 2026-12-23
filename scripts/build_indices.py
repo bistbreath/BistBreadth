@@ -11,11 +11,13 @@ from __future__ import annotations
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 from collections import Counter
+from bisect import bisect_right
 from io import StringIO
 import json
 from pathlib import Path
 import time
 
+import numpy as np
 import pandas as pd
 import requests
 import yfinance as yf
@@ -476,6 +478,77 @@ def add_broad_universe_ipo_dates(
     return dict(sorted(history.items()))
 
 
+def build_follow_through_history(
+    prices: dict[str, pd.DataFrame],
+    history: dict[pd.Timestamp, set[str]],
+    benchmark: pd.DataFrame | None,
+    as_of: str,
+) -> list[list]:
+    """Count consecutive positive and negative closes in the point-in-time market.
+
+    Each row is [follow date, positive follow count, prior positive count,
+    negative follow count, prior negative count, priced count, universe count].
+    A stock must have three consecutive benchmark-session closes. Membership is
+    evaluated on the first move's date. Flat follow sessions do not continue.
+    """
+    if benchmark is None or benchmark.empty or not history or "close" not in benchmark:
+        return []
+
+    benchmark_close = pd.to_numeric(benchmark["close"], errors="coerce").dropna()
+    dates = benchmark_close.index[benchmark_close.index <= pd.Timestamp(as_of)].sort_values().unique()
+    if len(dates) < 3:
+        return []
+
+    snapshot_dates = sorted(history)
+    snapshots = [history[date] for date in snapshot_dates]
+    members_by_session = [set(), set()]
+    for position in range(2, len(dates)):
+        snapshot_index = bisect_right(snapshot_dates, dates[position - 1]) - 1
+        members_by_session.append(snapshots[snapshot_index] if snapshot_index >= 0 else set())
+
+    universe_counts = np.array([len(members) for members in members_by_session], dtype=np.int64)
+    priced = np.zeros(len(dates), dtype=np.int64)
+    positive = np.zeros(len(dates), dtype=np.int64)
+    positive_follow = np.zeros(len(dates), dtype=np.int64)
+    negative = np.zeros(len(dates), dtype=np.int64)
+    negative_follow = np.zeros(len(dates), dtype=np.int64)
+
+    for symbol in set().union(*history.values()):
+        frame = prices.get(symbol)
+        if frame is None or frame.empty or "close" not in frame:
+            continue
+        close = pd.to_numeric(frame["close"], errors="coerce").reindex(dates)
+        current = close.to_numpy(dtype=float)
+        previous = close.shift(1).to_numpy(dtype=float)
+        before = close.shift(2).to_numpy(dtype=float)
+        active = np.fromiter((symbol in members for members in members_by_session), dtype=bool, count=len(dates))
+        valid = active & np.isfinite(current) & np.isfinite(previous) & np.isfinite(before)
+        valid &= (current > 0) & (previous > 0) & (before > 0)
+        was_positive = valid & (previous > before)
+        was_negative = valid & (previous < before)
+        priced += valid
+        positive += was_positive
+        negative += was_negative
+        positive_follow += was_positive & (current > previous)
+        negative_follow += was_negative & (current < previous)
+
+    rows = []
+    for position in range(2, len(dates)):
+        universe = int(universe_counts[position])
+        if not universe:
+            continue
+        coverage_ok = priced[position] >= max(30, (universe + 1) // 2)
+        counts = [
+            int(series[position]) if coverage_ok else None
+            for series in (positive_follow, positive, negative_follow, negative)
+        ]
+        rows.append([
+            dates[position].strftime("%Y-%m-%d"), *counts, int(priced[position]), universe,
+        ])
+    return rows
+
+
+
 def build_candles(
     history: dict[pd.Timestamp, set[str]],
     prices: dict[str, pd.DataFrame],
@@ -629,6 +702,13 @@ def main() -> None:
         history[code] = add_broad_universe_ipo_dates(history[code], prices)
     rs_ratings = build_rs_ratings(prices, current["XUTUM"], sectors, fetched_at)
     market_breadth = build_market_breadth(prices, current["XUTUM"], prices.get("XU100"))
+    market_breadth["follow_through_history"] = build_follow_through_history(
+        prices, history["XUTUM"], prices.get("XU100"), market_breadth["as_of"]
+    )
+    market_breadth["follow_through_method"] = (
+        "Önceki seansta yükselen veya düşen hisselerin sonraki seansta aynı yönde kapanması. "
+        "Üyelik önceki seans tarihine göre, üç ardışık seansın kapanışıyla hesaplanır."
+    )
     # Do not publish a new update stamp when Yahoo's latest usable session is stale.
     # During the session, the previous completed weekday is expected; after the
     # 18:15 TRT refresh, today's completed session is expected.
